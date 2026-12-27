@@ -645,7 +645,7 @@
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_directors_v1';
+        const STORAGE_KEY = 'officina_rp_manager_directors_v2';
 
         let appState = loadState();
         let quantities = {};
@@ -658,7 +658,7 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
                     return {
-                        directorsPin: '1234',
+                        directorsPin: '0000',
                         webhookUrl: '',
                         ranks: JSON.parse(JSON.stringify(DEFAULT_RANKS)),
                         part3Items: JSON.parse(JSON.stringify(DEFAULT_PART3_ITEMS)),
