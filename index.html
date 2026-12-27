@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officina RP Manager | Gestionale FiveM & Discord</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        amber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 antialiased">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>
+                    </svg>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-white">Conferma azione</h3>
+            </div>
+            <p id="confirm-message" class="text-zinc-300 text-sm mb-6 leading-relaxed">Sei sicuro di voler procedere?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium transition cursor-pointer">
+                    Annulla
+                </button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer">
+                    Conferma
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIN Modal (Area Direttori) -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-zinc-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Area Riservata Direttori</h3>
+                    <p class="text-xs text-zinc-400">Inserisci il PIN per accedere</p>
+                </div>
+            </div>
+            <form onsubmit="submitPin(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="pin-input" placeholder="PIN (default: 1234)" autocomplete="off"
+                        class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-center text-lg font-bold tracking-widest focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition">
+                    <p id="pin-error" class="hidden text-rose-400 text-xs mt-2 text-center font-medium">PIN errato. Riprova.</p>
+                </div>
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closePinModal()"
+                        class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium transition cursor-pointer">
+                        Annulla
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer">
+                        Sblocca
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-zinc-900/95 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+                        <svg class="w-6 h-6 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                            OFFICINA <span class="text-amber-500">RP</span>
+                            <span id="discord-header-badge" class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">
+                                Discord Offline
+                            </span>
+                        </h1>
+                        <p class="text-xs text-zinc-400">Manutenzione • Estetica • Extra • Stipendi</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1.5 bg-zinc-950 p-1.5 rounded-xl border border-zinc-800 overflow-x-auto">
+                    <button onclick="requestTab('nuova-fattura')" id="tab-btn-nuova-fattura" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+                        </svg>
+                        <span>Nuova Fattura</span>
+                    </button>
+                    <button onclick="requestTab('storico')" id="tab-btn-storico" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+                        <svg id="lock-icon-storico" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
+                        </svg>
+                        <span>Storico</span>
+                        <span id="badge-count-fatture" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-zinc-950">0</span>
+                    </button>
+                    <button onclick="requestTab('impostazioni')" id="tab-btn-impostazioni" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+                        <svg id="lock-icon-impostazioni" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
+                        </svg>
+                        <span>Impostazioni (Direttori)</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ======================================================== -->
+        <!-- SCHEDA 1: NUOVA FATTURA (PUBBLICA PER TUTTI I MECCANICI) -->
+        <!-- ======================================================== -->
+        <section id="view-nuova-fattura" class="fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Colonna Sinistra: Dati + 3 Parti -->
+                <div class="lg:col-span-8 flex flex-col gap-6">
+
+                    <!-- Dati Iniziali -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-4 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/>
+                            </svg>
+                            Dati Meccanico & Cliente
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label for="inv-meccanico" class="block text-xs font-medium text-zinc-300 mb-1.5">Nome Meccanico *</label>
+                                <input type="text" id="inv-meccanico" list="meccanici-suggeriti" placeholder="Es. Marco Rossi"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500 transition">
+                                <datalist id="meccanici-suggeriti"></datalist>
+                            </div>
+                            <div>
+                                <label for="inv-grado" class="block text-xs font-medium text-zinc-300 mb-1.5">Grado *</label>
+                                <select id="inv-grado" onchange="recalculateAll()"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500 transition cursor-pointer">
+                                </select>
+                            </div>
+                            <div>
+                                <label for="inv-cliente" class="block text-xs font-medium text-zinc-300 mb-1.5">Targa / Cliente</label>
+                                <input type="text" id="inv-cliente" placeholder="Es. AB123CD - Luca"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500 transition">
+                            </div>
+                            <div>
+                                <label for="inv-note" class="block text-xs font-medium text-zinc-300 mb-1.5">Note (opzionale)</label>
+                                <input type="text" id="inv-note" placeholder="Dettagli extra..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500 transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PARTE 1: MANUTENZIONE (Tagliando Completo) -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="p-5 sm:p-6 bg-zinc-800/40 border-b border-zinc-800">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-1.5">Parte 1</span>
+                                    <h2 class="text-base sm:text-lg font-bold text-white">Manutenzione (Tagliando Completo)</h2>
+                                    <p class="text-xs text-zinc-400 mt-0.5">Prezzo fisso fatturato al cliente: <strong class="text-amber-400">40.000 $</strong></p>
+                                </div>
+                                <label class="inline-flex items-center gap-3 cursor-pointer select-none bg-zinc-950 px-4 py-2.5 rounded-xl border border-zinc-700 hover:border-amber-500/50 transition shrink-0">
+                                    <input type="checkbox" id="toggle-tagliando" onchange="onToggleTagliando()" class="sr-only peer">
+                                    <div class="relative w-11 h-6 bg-zinc-700 rounded-full peer peer-checked:bg-amber-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+                                    <span class="text-xs sm:text-sm font-semibold text-white">Tagliando completo (40.000 $)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="part1-content" class="hidden p-5 sm:p-6 space-y-4 fade-in">
+                            <p class="text-xs text-zinc-400">Seleziona le quantità dei componenti usati (costo aziendale):</p>
+                            <div id="part1-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                            <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Ricavo Parte 1</span>
+                                    <span id="p1-ricavo" class="text-sm font-bold text-white">40.000 $</span>
+                                </div>
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Costo Azienda Pezzi</span>
+                                    <span id="p1-costo" class="text-sm font-bold text-rose-400">0 $</span>
+                                </div>
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Guadagno Netto Parte 1</span>
+                                    <span id="p1-netto" class="text-sm font-bold text-emerald-400">40.000 $</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PARTE 2: MODIFICHE ESTETICHE (ORDINI CLIENTE) -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="p-5 sm:p-6 bg-zinc-800/40 border-b border-zinc-800">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30 mb-1.5">Parte 2</span>
+                            <h2 class="text-base sm:text-lg font-bold text-white">Modifiche Estetiche (Ordini Cliente)</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">Pagato in automatico in gioco (incluso nel calcolo stipendio, <strong>escluso</strong> dalla fattura manuale).</p>
+                        </div>
+
+                        <div class="p-5 sm:p-6 space-y-5">
+                            <div class="bg-zinc-950 p-4 rounded-xl border border-sky-500/30">
+                                <label for="p2-totale-input" class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1.5">
+                                    Totale Ordini Cliente ($)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="p2-totale-input" min="0" step="100" placeholder="0" oninput="recalculateAll()"
+                                        class="w-full pl-4 pr-10 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-sky-400 text-white text-xl font-extrabold focus:outline-none transition">
+                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sky-400 font-bold text-lg">$</span>
+                                </div>
+                            </div>
+
+                            <div id="part2-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+                            <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Ricavo Ordini Cliente</span>
+                                    <span id="p2-ricavo" class="text-sm font-bold text-white">0 $</span>
+                                </div>
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Costo Azienda Parte 2</span>
+                                    <span id="p2-costo" class="text-sm font-bold text-rose-400">0 $</span>
+                                </div>
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Guadagno Netto Parte 2</span>
+                                    <span id="p2-netto" class="text-sm font-bold text-emerald-400">0 $</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PARTE 3: MODIFICHE EXTRA (NON ORDINABILI) -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="p-5 sm:p-6 bg-zinc-800/40 border-b border-zinc-800">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30 mb-1.5">Parte 3</span>
+                            <h2 class="text-base sm:text-lg font-bold text-white">Modifiche Extra (Non ordinabili)</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">Prezzi cliente e costi aziendali calcolati in automatico (modificabili nell'Area Direttori).</p>
+                        </div>
+
+                        <div class="p-5 sm:p-6 space-y-4">
+                            <div id="part3-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+                            <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Totale Cliente Parte 3</span>
+                                    <span id="p3-ricavo" class="text-sm font-bold text-amber-400">0 $</span>
+                                </div>
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Costo Azienda Parte 3</span>
+                                    <span id="p3-costo" class="text-sm font-bold text-rose-400">0 $</span>
+                                </div>
+                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                    <span class="text-zinc-400 block">Guadagno Netto Parte 3</span>
+                                    <span id="p3-netto" class="text-sm font-bold text-emerald-400">0 $</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Colonna Destra: Riepilogo Calcoli Sticky -->
+                <div class="lg:col-span-4 lg:sticky lg:top-24">
+                    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base font-bold text-white">Riepilogo Fattura</h2>
+                            <span id="sum-rank-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                                0%
+                            </span>
+                        </div>
+
+                        <!-- Fattura da emettere (Evidenziato) -->
+                        <div class="p-4 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-600/15 border-2 border-amber-500/70">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">
+                                Fattura da emettere (Parte 1 + Parte 3)
+                            </div>
+                            <div id="sum-fattura-emettere" class="text-3xl font-extrabold text-amber-400">
+                                0 $
+                            </div>
+                            <p class="text-[11px] text-amber-200/80 mt-1.5 leading-snug">
+                                Tagliando (40.000 $ se spuntato) + Modifiche Extra.
+                            </p>
+                        </div>
+
+                        <!-- Dettagli Economici -->
+                        <div class="space-y-2.5 text-sm pt-1">
+                            <div class="flex justify-between items-center py-2 border-b border-zinc-800">
+                                <span class="text-zinc-400 text-xs">Totale Incassato Complessivo<br><span class="text-[10px] text-zinc-500">(Parte 1 + Parte 2 + Parte 3)</span></span>
+                                <span id="sum-totale-incassato" class="font-bold text-white">0 $</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-zinc-800">
+                                <span class="text-zinc-400 text-xs">Costo Totale Azienda<br><span class="text-[10px] text-zinc-500">(Somma costi Parti 1, 2, 3)</span></span>
+                                <span id="sum-costo-totale" class="font-bold text-rose-400">0 $</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2.5 px-3 rounded-xl bg-zinc-950 border border-zinc-800">
+                                <span class="text-xs font-semibold text-zinc-200">Guadagno Netto Azienda</span>
+                                <span id="sum-guadagno-netto" class="font-extrabold text-sky-400 text-base">0 $</span>
+                            </div>
+                        </div>
+
+                        <div id="loss-warning" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs leading-snug">
+                            Attenzione: i costi aziendali superano il totale incassato. Lo stipendio calcolato è 0 $.
+                        </div>
+
+                        <!-- Stipendio Meccanico -->
+                        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Stipendio Meccanico</div>
+                                <div id="sum-stipendio-note" class="text-[11px] text-zinc-400">0% sul guadagno netto</div>
+                            </div>
+                            <div id="sum-stipendio" class="text-2xl font-extrabold text-emerald-400">
+                                0 $
+                            </div>
+                        </div>
+
+                        <!-- Pulsanti -->
+                        <div class="pt-2 flex flex-col gap-2.5">
+                            <button type="button" id="btn-save-send" onclick="saveAndSendInvoice()"
+                                class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028Z"/>
+                                </svg>
+                                Salva Fattura & Invia su Discord
+                            </button>
+                            <button type="button" onclick="copyCurrentForDiscord()"
+                                class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 font-semibold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"/>
+                                </svg>
+                                Copia per Discord
+                            </button>
+                            <button type="button" onclick="resetInvoiceForm()"
+                                class="w-full py-2 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white font-medium text-xs transition cursor-pointer">
+                                Azzera Modulo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SCHEDA 2: STORICO (PROTETTA DA PIN DIRETTORI)            -->
+        <!-- ======================================================== -->
+        <section id="view-storico" class="hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
+                <div class="text-xs sm:text-sm text-amber-200 font-medium">
+                    Modalità Direttori attiva: stai visualizzando lo storico completo delle fatture e degli stipendi.
+                </div>
+                <button type="button" onclick="lockDirectorsArea()"
+                    class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold transition cursor-pointer shrink-0">
+                    Blocca Area Direttori
+                </button>
+            </div>
+
+            <!-- KPI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+                    <div class="text-xs font-medium text-zinc-400 mb-1">Totale Incassato (1+2+3)</div>
+                    <div id="kpi-incassato" class="text-2xl font-extrabold text-white">0 $</div>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+                    <div class="text-xs font-medium text-zinc-400 mb-1">Fatture Emesse (1+3)</div>
+                    <div id="kpi-emesse" class="text-2xl font-extrabold text-amber-400">0 $</div>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+                    <div class="text-xs font-medium text-zinc-400 mb-1">Guadagno Netto Azienda</div>
+                    <div id="kpi-netto" class="text-2xl font-extrabold text-sky-400">0 $</div>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+                    <div class="text-xs font-medium text-zinc-400 mb-1">Totale Stipendi Maturati</div>
+                    <div id="kpi-stipendi" class="text-2xl font-extrabold text-emerald-400">0 $</div>
+                </div>
+            </div>
+
+            <!-- Riepilogo per Meccanico -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <h2 class="text-base font-bold text-white mb-1">Totale Stipendi per Meccanico</h2>
+                <p class="text-xs text-zinc-400 mb-4">Somma complessiva da pagare a ciascun meccanico.</p>
+                <div id="employee-summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Tabella Cronologia -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <h2 class="text-base font-bold text-white">Cronologia Fatture</h2>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input type="text" id="filter-search" oninput="renderHistory()" placeholder="Cerca meccanico o targa..."
+                            class="px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-xs focus:outline-none focus:border-amber-500 w-48 sm:w-56">
+                        <button type="button" onclick="confirmClearAllInvoices()"
+                            class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition cursor-pointer">
+                            Azzera storico
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-zinc-800">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-zinc-950 text-zinc-400 uppercase tracking-wider text-[11px]">
+                            <tr>
+                                <th class="px-4 py-3">Data</th>
+                                <th class="px-4 py-3">Meccanico / Grado</th>
+                                <th class="px-4 py-3">Targa / Cliente</th>
+                                <th class="px-4 py-3 text-right">Fattura (1+3)</th>
+                                <th class="px-4 py-3 text-right">Incassato (1+2+3)</th>
+                                <th class="px-4 py-3 text-right">Guadagno</th>
+                                <th class="px-4 py-3 text-right">Stipendio</th>
+                                <th class="px-4 py-3 text-center">Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-zinc-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SCHEDA 3: IMPOSTAZIONI DIRETTORI (PROTETTA DA PIN)       -->
+        <!-- ======================================================== -->
+        <section id="view-impostazioni" class="hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
+                <div class="text-xs sm:text-sm text-amber-200 font-medium">
+                    Pannello Direttori sbloccato: puoi gestire PIN, Discord Webhook, gradi e prezzi delle modifiche extra.
+                </div>
+                <button type="button" onclick="lockDirectorsArea()"
+                    class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold transition cursor-pointer shrink-0">
+                    Blocca Area Direttori
+                </button>
+            </div>
+
+            <!-- Grid Sicurezza PIN & Discord Webhook -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Change PIN -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <h2 class="text-base font-bold text-white mb-1">PIN Area Direttori</h2>
+                    <p class="text-xs text-zinc-400 mb-4">Cambia il codice richiesto per aprire Storico e Impostazioni.</p>
+                    <form onsubmit="changeDirectorPin(event)" class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="setting-new-pin" required minlength="3" placeholder="Nuovo PIN (es. 5678)"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer shrink-0">
+                            Aggiorna PIN
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Discord Webhook -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h2 class="text-base font-bold text-white">Discord Webhook</h2>
+                        <span id="webhook-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">
+                            Non configurato
+                        </span>
+                    </div>
+                    <p class="text-xs text-zinc-400 mb-4">Incolla l'URL del webhook del canale Discord per ricevere le fatture in automatico.</p>
+                    <div class="flex flex-col gap-2.5">
+                        <input type="url" id="setting-webhook-url" placeholder="https://discord.com/api/webhooks/..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="saveWebhookUrl()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer">
+                                Salva URL
+                            </button>
+                            <button type="button" onclick="sendTestWebhook()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-sm font-semibold transition cursor-pointer">
+                                Invia messaggio di test
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gestione Gradi & Percentuali -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <h2 class="text-base font-bold text-white mb-1">Gradi & Percentuali Stipendio</h2>
+                <p class="text-xs text-zinc-400 mb-4">La percentuale viene applicata sul <strong>Guadagno Netto Azienda</strong>.</p>
+                <form onsubmit="addRank(event)" class="flex flex-col sm:flex-row gap-2 mb-5">
+                    <input type="text" id="new-rank-name" required placeholder="Nome grado (es. Vice Direttore)"
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                    <div class="flex gap-2">
+                        <input type="number" id="new-rank-pct" required min="0" max="100" step="1" placeholder="%"
+                            class="w-24 px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer shrink-0">
+                            Aggiungi
+                        </button>
+                    </div>
+                </form>
+                <div id="ranks-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- Editor Prezzi Modifiche Extra (20 componenti) -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Listino Prezzi "Modifiche Extra" (Parte 3)</h2>
+                        <p class="text-xs text-zinc-400 mt-0.5">Modifica il Costo Azienda e il Prezzo Cliente di tutti i 20 componenti extra.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="confirmResetExtraPrices()"
+                            class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition cursor-pointer">
+                            Ripristina Prezzi Default
+                        </button>
+                        <button type="button" onclick="saveExtraPrices()"
+                            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-xs font-bold transition cursor-pointer">
+                            Salva Prezzi Extra
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-zinc-800">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-zinc-950 text-zinc-400 uppercase tracking-wider text-[11px]">
+                            <tr>
+                                <th class="px-4 py-3">Componente Extra</th>
+                                <th class="px-4 py-3 text-right">Costo Azienda ($)</th>
+                                <th class="px-4 py-3 text-right">Prezzo Cliente ($)</th>
+                                <th class="px-4 py-3 text-right">Margine Unitario</th>
+                            </tr>
+                        </thead>
+                        <tbody id="extra-prices-editor-body" class="divide-y divide-zinc-800"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
+        Officina RP Manager • Salvataggio automatico in locale (localStorage)
+    </footer>
+
+    <script>
+        // ========================================================
+        // LISTINI PREDEFINITI
+        // ========================================================
+        const TAGLIANDO_FIXED_PRICE = 40000;
+
+        const PART1_ITEMS = [
+            { id: 'p1_olio', name: 'Olio motore', cost: 45 },
+            { id: 'p1_pneumatici', name: 'Pneumatici di ricambio', cost: 2250 },
+            { id: 'p1_frizione', name: 'Frizione di ricambio', cost: 2700 },
+            { id: 'p1_filtro_aria', name: 'Filtro aria', cost: 270 },
+            { id: 'p1_candela', name: 'Candela di accensione', cost: 90 },
+            { id: 'p1_pastiglie', name: 'Pastiglie freni', cost: 1350 },
+            { id: 'p1_sospensioni', name: 'Componenti sospensioni', cost: 2250 }
+        ];
+
+        const PART2_ITEMS = [
+            { id: 'p2_kit_rip', name: 'Kit riparazione', cost: 1350 },
+            { id: 'p2_kit_pul', name: 'Kit pulizia', cost: 270 },
+            { id: 'p2_prestazioni', name: 'Pezzi prestazioni', cost: 1800 },
+            { id: 'p2_estetici', name: 'Pezzi estetici', cost: 900 },
+            { id: 'p2_riverniciatura', name: 'Kit riverniciatura', cost: 900 },
+            { id: 'p2_cerchi', name: 'Set cerchi', cost: 1800 },
+            { id: 'p2_fumo', name: 'Kit fumo pneumatici', cost: 900 },
+            { id: 'p2_extra', name: 'Kit extra', cost: 900 },
+            { id: 'p2_luci', name: 'Centralina luci', cost: 2700 }
+        ];
+
+        const DEFAULT_PART3_ITEMS = [
+            { id: 'p3_assetto', name: 'Kit assetto', cost: 4500, price: 8000 },
+            { id: 'p3_nitro_kit', name: 'Kit installazione nitro (illegale)', cost: 9000, price: 50000 },
+            { id: 'p3_nitro_bombola', name: 'Bombola nitro (illegale)', cost: 4500, price: 25000 },
+            { id: 'p3_turbo', name: 'Turbocompressore', cost: 22500, price: 28500 },
+            { id: 'p3_i4', name: 'Motore i4', cost: 25000, price: 30000 },
+            { id: 'p3_v6', name: 'Motore v6', cost: 50000, price: 70000 },
+            { id: 'p3_v8', name: 'Motore v8', cost: 90000, price: 130000 },
+            { id: 'p3_v12', name: 'Motore v12', cost: 150000, price: 200000 },
+            { id: 'p3_elettrico', name: 'Motore elettrico', cost: 27000, price: 40000 },
+            { id: 'p3_batteria', name: 'Batteria elettrica', cost: 18000, price: 25000 },
+            { id: 'p3_refrigerante', name: 'Refrigerante elettrico', cost: 450, price: 700 },
+            { id: 'p3_awd', name: 'Trazione integrale', cost: 13500, price: 16500 },
+            { id: 'p3_rwd', name: 'Trazione posteriore', cost: 9000, price: 12000 },
+            { id: 'p3_fwd', name: 'Trazione anteriore', cost: 9000, price: 12000 },
+            { id: 'p3_cambio', name: 'Cambio manuale', cost: 7200, price: 10000 },
+            { id: 'p3_slick', name: 'Pneumatici slick', cost: 5400, price: 7000 },
+            { id: 'p3_semislick', name: 'Pneumatici semi-slick', cost: 3600, price: 5000 },
+            { id: 'p3_fuoristrada', name: 'Pneumatici fuoristrada', cost: 3600, price: 5000 },
+            { id: 'p3_drift', name: 'Kit drift', cost: 10800, price: 15800 },
+            { id: 'p3_freni_carbo', name: 'Freni carboceramici', cost: 13500, price: 16500 }
+        ];
+
+        const DEFAULT_RANKS = [
+            { id: 'r1', name: 'Apprendista', percent: 30 },
+            { id: 'r2', name: 'Meccanico', percent: 40 },
+            { id: 'r3', name: 'Capo Officina', percent: 50 },
+            { id: 'r4', name: 'Direttore', percent: 60 }
+        ];
+
+        // ========================================================
+        // STATO & LOCALSTORAGE
+        // ========================================================
+        const STORAGE_KEY = 'officina_rp_manager_directors_v1';
+
+        let appState = loadState();
+        let quantities = {};
+        let isDirectorsUnlocked = false;
+        let pendingTabAfterPin = null;
+        let confirmCallback = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    return {
+                        directorsPin: '1234',
+                        webhookUrl: '',
+                        ranks: JSON.parse(JSON.stringify(DEFAULT_RANKS)),
+                        part3Items: JSON.parse(JSON.stringify(DEFAULT_PART3_ITEMS)),
+                        invoices: []
+                    };
+                }
+                const parsed = JSON.parse(raw);
+                return {
+                    directorsPin: typeof parsed.directorsPin === 'string' && parsed.directorsPin.length ? parsed.directorsPin : '1234',
+                    webhookUrl: typeof parsed.webhookUrl === 'string' ? parsed.webhookUrl : '',
+                    ranks: Array.isArray(parsed.ranks) && parsed.ranks.length ? parsed.ranks : JSON.parse(JSON.stringify(DEFAULT_RANKS)),
+                    part3Items: Array.isArray(parsed.part3Items) && parsed.part3Items.length === DEFAULT_PART3_ITEMS.length
+                        ? parsed.part3Items
+                        : JSON.parse(JSON.stringify(DEFAULT_PART3_ITEMS)),
+                    invoices: Array.isArray(parsed.invoices) ? parsed.invoices : []
+                };
+            } catch (e) {
+                return {
+                    directorsPin: '1234',
+                    webhookUrl: '',
+                    ranks: JSON.parse(JSON.stringify(DEFAULT_RANKS)),
+                    part3Items: JSON.parse(JSON.stringify(DEFAULT_PART3_ITEMS)),
+                    invoices: []
+                };
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateBadges();
+            } catch (e) {
+                showToast('Errore nel salvataggio locale.', 'error');
+            }
+        }
+
+        function fmt(num) {
+            return (Number(num) || 0).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' $';
+        }
+
+        function esc(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-400/50',
+                error: 'bg-rose-600 text-white border-rose-400/50',
+                warning: 'bg-amber-500 text-zinc-950 border-amber-300',
+                info: 'bg-indigo-600 text-white border-indigo-400/50'
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-2xl border text-sm font-semibold fade-in ${styles[type] || styles.info}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 250);
+            }, 3500);
+        }
+
+        function openConfirm(title, message, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onOk;
+            const m = document.getElementById('confirm-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+            const m = document.getElementById('confirm-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            confirmCallback = null;
+        });
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            const m = document.getElementById('confirm-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            if (typeof confirmCallback === 'function') confirmCallback();
+            confirmCallback = null;
+        });
+
+        function updateBadges() {
+            const b = document.getElementById('badge-count-fatture');
+            if (appState.invoices.length > 0 && isDirectorsUnlocked) {
+                b.textContent = appState.invoices.length;
+                b.classList.remove('hidden');
+            } else {
+                b.classList.add('hidden');
+            }
+
+            const hb = document.getElementById('discord-header-badge');
+            const wp = document.getElementById('webhook-pill');
+            const active = appState.webhookUrl && appState.webhookUrl.trim().startsWith('https://');
+            if (active) {
+                hb.className = 'text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
+                hb.textContent = 'Discord Attivo';
+                if (wp) {
+                    wp.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                    wp.textContent = 'Configurato';
+                }
+            } else {
+                hb.className = 'text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700';
+                hb.textContent = 'Discord Offline';
+                if (wp) {
+                    wp.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400';
+                    wp.textContent = 'Non configurato';
+                }
+            }
+        }
+
+        // ========================================================
+        // PROTEZIONE PIN DIRETTORI & NAVIGAZIONE
+        // ========================================================
+        function requestTab(tabId) {
+            if ((tabId === 'storico' || tabId === 'impostazioni') && !isDirectorsUnlocked) {
+                pendingTabAfterPin = tabId;
+                openPinModal();
+                return;
+            }
+            switchTab(tabId);
+        }
+
+        function openPinModal() {
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-error').classList.add('hidden');
+            const m = document.getElementById('pin-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            setTimeout(() => document.getElementById('pin-input').focus(), 50);
+        }
+
+        function closePinModal() {
+            const m = document.getElementById('pin-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            pendingTabAfterPin = null;
+        }
+
+        function submitPin(e) {
+            e.preventDefault();
+            const val = document.getElementById('pin-input').value;
+            if (val === appState.directorsPin) {
+                isDirectorsUnlocked = true;
+                const target = pendingTabAfterPin || 'storico';
+                closePinModal();
+                updateLockIcons();
+                updateBadges();
+                showToast('Area Direttori sbloccata!', 'success');
+                switchTab(target);
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+                document.getElementById('pin-input').select();
+            }
+        }
+
+        function lockDirectorsArea() {
+            isDirectorsUnlocked = false;
+            updateLockIcons();
+            updateBadges();
+            switchTab('nuova-fattura');
+            showToast('Area Direttori bloccata.', 'info');
+        }
+
+        function updateLockIcons() {
+            const lockedSvg = `<path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>`;
+            const unlockedSvg = `<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>`;
+            document.getElementById('lock-icon-storico').innerHTML = isDirectorsUnlocked ? unlockedSvg : lockedSvg;
+            document.getElementById('lock-icon-impostazioni').innerHTML = isDirectorsUnlocked ? unlockedSvg : lockedSvg;
+        }
+
+        function switchTab(tabId) {
+            ['nuova-fattura', 'storico', 'impostazioni'].forEach(v => {
+                const sec = document.getElementById(`view-${v}`);
+                const btn = document.getElementById(`tab-btn-${v}`);
+                if (v === tabId) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition whitespace-nowrap cursor-pointer bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/20';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap cursor-pointer text-zinc-400 hover:text-white hover:bg-zinc-800';
+                }
+            });
+
+            if (tabId === 'nuova-fattura') {
+                populateRanksDropdown();
+                updateMechanicsDatalist();
+                renderAllParts();
+                recalculateAll();
+            } else if (tabId === 'storico') {
+                renderHistory();
+            } else if (tabId === 'impostazioni') {
+                renderSettings();
+            }
+        }
+
+        // ========================================================
+        // RENDER DELLE 3 PARTI
+        // ========================================================
+        function renderItemCard(item, showClientPrice = false) {
+            const qty = quantities[item.id] || 0;
+            const activeClass = qty > 0 ? 'border-amber-500/70 bg-amber-500/5' : 'border-zinc-800 bg-zinc-950';
+            return `
+                <div id="card-${item.id}" class="flex items-center justify-between gap-2 p-3 rounded-xl border transition ${activeClass}">
+                    <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-semibold text-white truncate">${esc(item.name)}</div>
+                        <div class="text-[11px] text-zinc-400 flex flex-wrap gap-x-2">
+                            <span>Costo: <strong class="text-rose-400">${fmt(item.cost)}</strong></span>
+                            ${showClientPrice ? `<span>Cliente: <strong class="text-amber-400">${fmt(item.price)}</strong></span>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="changeQty('${item.id}', -1)"
+                            class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm flex items-center justify-center transition cursor-pointer">-</button>
+                        <input type="number" min="0" value="${qty}" id="qty-${item.id}"
+                            oninput="setQty('${item.id}', this.value)"
+                            class="w-11 h-7 rounded-lg bg-zinc-900 border border-zinc-700 text-white text-xs font-bold text-center focus:outline-none focus:border-amber-500">
+                        <button type="button" onclick="changeQty('${item.id}', 1)"
+                            class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-400 font-bold text-sm flex items-center justify-center transition cursor-pointer">+</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAllParts() {
+            document.getElementById('part1-items-grid').innerHTML = PART1_ITEMS.map(i => renderItemCard(i, false)).join('');
+            document.getElementById('part2-items-grid').innerHTML = PART2_ITEMS.map(i => renderItemCard(i, false)).join('');
+            document.getElementById('part3-items-grid').innerHTML = appState.part3Items.map(i => renderItemCard(i, true)).join('');
+        }
+
+        function changeQty(id, delta) {
+            const next = Math.max(0, (quantities[id] || 0) + delta);
+            quantities[id] = next;
+            const input = document.getElementById(`qty-${id}`);
+            if (input) input.value = next;
+            updateCardHighlight(id, next);
+            recalculateAll();
+        }
+
+        function setQty(id, val) {
+            const next = Math.max(0, parseInt(val) || 0);
+            quantities[id] = next;
+            updateCardHighlight(id, next);
+            recalculateAll();
+        }
+
+        function updateCardHighlight(id, qty) {
+            const card = document.getElementById(`card-${id}`);
+            if (!card) return;
+            if (qty > 0) {
+                card.classList.remove('border-zinc-800', 'bg-zinc-950');
+                card.classList.add('border-amber-500/70', 'bg-amber-500/5');
+            } else {
+                card.classList.add('border-zinc-800', 'bg-zinc-950');
+                card.classList.remove('border-amber-500/70', 'bg-amber-500/5');
+            }
+        }
+
+        function onToggleTagliando() {
+            const checked = document.getElementById('toggle-tagliando').checked;
+            document.getElementById('part1-content').classList.toggle('hidden', !checked);
+            recalculateAll();
+        }
+
+        function populateRanksDropdown() {
+            const sel = document.getElementById('inv-grado');
+            const prev = sel.value;
+            sel.innerHTML = appState.ranks.map(r => `<option value="${r.id}">${esc(r.name)} (${r.percent}%)</option>`).join('');
+            if (prev && appState.ranks.some(r => r.id === prev)) sel.value = prev;
+        }
+
+        function updateMechanicsDatalist() {
+            const dl = document.getElementById('meccanici-suggeriti');
+            const names = [...new Set(appState.invoices.map(i => i.mechanic).filter(Boolean))];
+            dl.innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+        }
+
+        // ========================================================
+        // CALCOLI IN TEMPO REALE
+        // ========================================================
+        function computeTotals() {
+            const hasTagliando = document.getElementById('toggle-tagliando').checked;
+
+            const p1Ricavo = hasTagliando ? TAGLIANDO_FIXED_PRICE : 0;
+            let p1Costo = 0;
+            const p1Used = [];
+            if (hasTagliando) {
+                PART1_ITEMS.forEach(item => {
+                    const q = quantities[item.id] || 0;
+                    if (q > 0) {
+                        p1Costo += q * item.cost;
+                        p1Used.push({ name: item.name, qty: q, cost: item.cost * q });
+                    }
+                });
+            }
+            const p1Netto = p1Ricavo - p1Costo;
+
+            const p2Ricavo = Math.max(0, parseFloat(document.getElementById('p2-totale-input').value) || 0);
+            let p2Costo = 0;
+            const p2Used = [];
+            PART2_ITEMS.forEach(item => {
+                const q = quantities[item.id] || 0;
+                if (q > 0) {
+                    p2Costo += q * item.cost;
+                    p2Used.push({ name: item.name, qty: q, cost: item.cost * q });
+                }
+            });
+            const p2Netto = p2Ricavo - p2Costo;
+
+            let p3Ricavo = 0;
+            let p3Costo = 0;
+            const p3Used = [];
+            appState.part3Items.forEach(item => {
+                const q = quantities[item.id] || 0;
+                if (q > 0) {
+                    p3Ricavo += q * item.price;
+                    p3Costo += q * item.cost;
+                    p3Used.push({ name: item.name, qty: q, cost: item.cost * q, price: item.price * q });
+                }
+            });
+            const p3Netto = p3Ricavo - p3Costo;
+
+            const fatturaDaEmettere = p1Ricavo + p3Ricavo;
+            const totaleIncassato = p1Ricavo + p2Ricavo + p3Ricavo;
+            const costoTotale = p1Costo + p2Costo + p3Costo;
+            const guadagnoNetto = totaleIncassato - costoTotale;
+
+            const rankId = document.getElementById('inv-grado').value;
+            const rank = appState.ranks.find(r => r.id === rankId) || { name: 'N/D', percent: 0 };
+            const stipendio = guadagnoNetto > 0 ? guadagnoNetto * (rank.percent / 100) : 0;
+
+            return {
+                hasTagliando,
+                p1Ricavo, p1Costo, p1Netto, p1Used,
+                p2Ricavo, p2Costo, p2Netto, p2Used,
+                p3Ricavo, p3Costo, p3Netto, p3Used,
+                fatturaDaEmettere, totaleIncassato, costoTotale, guadagnoNetto,
+                rank, stipendio
+            };
+        }
+
+        function recalculateAll() {
+            const c = computeTotals();
+            document.getElementById('p1-ricavo').textContent = fmt(c.p1Ricavo);
+            document.getElementById('p1-costo').textContent = fmt(c.p1Costo);
+            document.getElementById('p1-netto').textContent = fmt(c.p1Netto);
+
+            document.getElementById('p2-ricavo').textContent = fmt(c.p2Ricavo);
+            document.getElementById('p2-costo').textContent = fmt(c.p2Costo);
+            document.getElementById('p2-netto').textContent = fmt(c.p2Netto);
+
+            document.getElementById('p3-ricavo').textContent = fmt(c.p3Ricavo);
+            document.getElementById('p3-costo').textContent = fmt(c.p3Costo);
+            document.getElementById('p3-netto').textContent = fmt(c.p3Netto);
+
+            document.getElementById('sum-rank-pill').textContent = `${c.rank.name} • ${c.rank.percent}%`;
+            document.getElementById('sum-fattura-emettere').textContent = fmt(c.fatturaDaEmettere);
+            document.getElementById('sum-totale-incassato').textContent = fmt(c.totaleIncassato);
+            document.getElementById('sum-costo-totale').textContent = fmt(c.costoTotale);
+
+            const netEl = document.getElementById('sum-guadagno-netto');
+            netEl.textContent = fmt(c.guadagnoNetto);
+            netEl.className = c.guadagnoNetto < 0 ? 'font-extrabold text-rose-400 text-base' : 'font-extrabold text-sky-400 text-base';
+
+            document.getElementById('sum-stipendio-note').textContent = `${c.rank.percent}% sul guadagno netto`;
+            document.getElementById('sum-stipendio').textContent = fmt(c.stipendio);
+
+            document.getElementById('loss-warning').classList.toggle('hidden', !(c.totaleIncassato > 0 && c.guadagnoNetto < 0));
+        }
+
+        // ========================================================
+        // DISCORD WEBHOOK & MARKDOWN
+        // ========================================================
+        function buildInvoiceObject() {
+            const c = computeTotals();
+            return {
+                id: 'inv-' + Date.now(),
+                date: new Date().toISOString(),
+                mechanic: document.getElementById('inv-meccanico').value.trim() || 'Meccanico',
+                client: document.getElementById('inv-cliente').value.trim(),
+                note: document.getElementById('inv-note').value.trim(),
+                rankName: c.rank.name,
+                rankPercent: c.rank.percent,
+                hasTagliando: c.hasTagliando,
+                p1Ricavo: c.p1Ricavo, p1Costo: c.p1Costo, p1Used: c.p1Used,
+                p2Ricavo: c.p2Ricavo, p2Costo: c.p2Costo, p2Used: c.p2Used,
+                p3Ricavo: c.p3Ricavo, p3Costo: c.p3Costo, p3Used: c.p3Used,
+                fatturaDaEmettere: c.fatturaDaEmettere,
+                totaleIncassato: c.totaleIncassato,
+                costoTotale: c.costoTotale,
+                guadagnoNetto: c.guadagnoNetto,
+                stipendio: c.stipendio
+            };
+        }
+
+        function buildDiscordEmbed(inv) {
+            const p1Txt = inv.hasTagliando
+                ? (inv.p1Used.length ? inv.p1Used.map(i => `• ${i.qty}x ${i.name} (${fmt(i.cost)})`).join('\n') : '• Nessun pezzo inserito')
+                : '• Tagliando non incluso';
+            const p2Txt = inv.p2Used.length
+                ? inv.p2Used.map(i => `• ${i.qty}x ${i.name} (${fmt(i.cost)})`).join('\n')
+                : '• Nessun componente inserito';
+            const p3Txt = inv.p3Used.length
+                ? inv.p3Used.map(i => `• ${i.qty}x ${i.name} (Cliente: ${fmt(i.price)} | Costo: ${fmt(i.cost)})`).join('\n')
+                : '• Nessuna modifica extra';
+
+            const fields = [
+                { name: '👨‍🔧 Meccanico', value: inv.mechanic, inline: true },
+                { name: '🏅 Grado', value: `${inv.rankName} (${inv.rankPercent}%)`, inline: true },
+                { name: '🚗 Targa / Cliente', value: inv.client || 'Non specificato', inline: true },
+                { name: '🛠️ Parte 1 - Manutenzione (40.000 $)', value: p1Txt, inline: false },
+                { name: `🎨 Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)})`, value: p2Txt, inline: false },
+                { name: `⚡ Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)})`, value: p3Txt, inline: false },
+                { name: '📄 Fattura da Emettere (1+3)', value: `**${fmt(inv.fatturaDaEmettere)}**`, inline: true },
+                { name: '💵 Totale Incassato (1+2+3)', value: `**${fmt(inv.totaleIncassato)}**`, inline: true },
+                { name: '📦 Costo Totale Azienda', value: fmt(inv.costoTotale), inline: true },
+                { name: '📈 Guadagno Netto Azienda', value: `**${fmt(inv.guadagnoNetto)}**`, inline: true },
+                { name: '💰 Stipendio Meccanico', value: `**${fmt(inv.stipendio)}**`, inline: true }
+            ];
+            if (inv.note) fields.push({ name: '📝 Note', value: inv.note, inline: false });
+
+            return {
+                username: 'Officina RP Manager',
+                embeds: [{
+                    title: '🧾 Nuova Fattura Officina',
+                    color: 16098851,
+                    fields,
+                    footer: { text: 'Officina RP Manager' },
+                    timestamp: inv.date
+                }]
+            };
+        }
+
+        async function sendDiscordWebhook(payload, showToastOnOk = true) {
+            const url = (appState.webhookUrl || '').trim();
+            if (!url) {
+                showToast('Webhook Discord non configurato nelle Impostazioni.', 'warning');
+                return false;
+            }
+            if (!url.startsWith('https://discord.com/api/webhooks/') && !url.startsWith('https://discordapp.com/api/webhooks/')) {
+                showToast('URL Webhook Discord non valido.', 'error');
+                return false;
+            }
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (showToastOnOk) showToast('Inviato con successo su Discord!', 'success');
+                return true;
+            } catch (err) {
+                showToast(`Errore invio Discord: ${err.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function saveAndSendInvoice() {
+            const mechanic = document.getElementById('inv-meccanico').value.trim();
+            if (!mechanic) {
+                showToast('Inserisci il nome del meccanico.', 'error');
+                document.getElementById('inv-meccanico').focus();
+                return;
+            }
+            const inv = buildInvoiceObject();
+            if (inv.totaleIncassato <= 0 && inv.costoTotale <= 0) {
+                showToast('Inserisci almeno un servizio o componente.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-send');
+            const oldHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = 'Salvataggio in corso...';
+
+            appState.invoices.unshift(inv);
+            saveState();
+            updateMechanicsDatalist();
+
+            if (appState.webhookUrl && appState.webhookUrl.trim()) {
+                const ok = await sendDiscordWebhook(buildDiscordEmbed(inv), false);
+                showToast(ok ? `Fattura salvata e inviata su Discord! Stipendio: ${fmt(inv.stipendio)}` : 'Fattura salvata, ma invio Discord fallito.', ok ? 'success' : 'warning');
+            } else {
+                showToast(`Fattura salvata! Stipendio: ${fmt(inv.stipendio)}`, 'info');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = oldHtml;
+            resetInvoiceForm();
+        }
+
+        function copyCurrentForDiscord() {
+            const inv = buildInvoiceObject();
+            if (inv.totaleIncassato <= 0 && inv.costoTotale <= 0) {
+                showToast('Compila prima la fattura da copiare.', 'warning');
+                return;
+            }
+            const p1Txt = inv.hasTagliando
+                ? (inv.p1Used.length ? inv.p1Used.map(i => `  - ${i.qty}x ${i.name} (${fmt(i.cost)})`).join('\n') : '  - Nessun pezzo')
+                : '  - Non incluso';
+            const p2Txt = inv.p2Used.length
+                ? inv.p2Used.map(i => `  - ${i.qty}x ${i.name} (${fmt(i.cost)})`).join('\n')
+                : '  - Nessuno';
+            const p3Txt = inv.p3Used.length
+                ? inv.p3Used.map(i => `  - ${i.qty}x ${i.name} (Cliente: ${fmt(i.price)} | Costo: ${fmt(i.cost)})`).join('\n')
+                : '  - Nessuna';
+
+            const md = [
+                `## 🧾 Nuova Fattura Officina`,
+                `**Meccanico:** ${inv.mechanic} (${inv.rankName} - ${inv.rankPercent}%)`,
+                inv.client ? `**Targa / Cliente:** ${inv.client}` : null,
+                inv.note ? `**Note:** ${inv.note}` : null,
+                `\n**Parte 1 - Manutenzione (40.000 $):**\n${p1Txt}`,
+                `**Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)}):**\n${p2Txt}`,
+                `**Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)}):**\n${p3Txt}`,
+                `\n**Fattura da emettere (1+3):** ${fmt(inv.fatturaDaEmettere)}`,
+                `**Totale Incassato (1+2+3):** ${fmt(inv.totaleIncassato)}`,
+                `**Costo Totale Azienda:** ${fmt(inv.costoTotale)}`,
+                `**Guadagno Netto Azienda:** ${fmt(inv.guadagnoNetto)}`,
+                `**Stipendio Meccanico:** ${fmt(inv.stipendio)}`
+            ].filter(Boolean).join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = md;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Riepilogo copiato negli appunti per Discord!', 'success');
+            } catch (e) {
+                showToast('Errore nella copia.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function resetInvoiceForm() {
+            document.getElementById('inv-cliente').value = '';
+            document.getElementById('inv-note').value = '';
+            document.getElementById('toggle-tagliando').checked = false;
+            document.getElementById('part1-content').classList.add('hidden');
+            document.getElementById('p2-totale-input').value = '';
+            quantities = {};
+            renderAllParts();
+            recalculateAll();
+        }
+
+        // ========================================================
+        // SCHEDA 2: STORICO (AREA DIRETTORI)
+        // ========================================================
+        function renderHistory() {
+            const inc = appState.invoices.reduce((s, i) => s + i.totaleIncassato, 0);
+            const eme = appState.invoices.reduce((s, i) => s + i.fatturaDaEmettere, 0);
+            const net = appState.invoices.reduce((s, i) => s + i.guadagnoNetto, 0);
+            const sti = appState.invoices.reduce((s, i) => s + i.stipendio, 0);
+
+            document.getElementById('kpi-incassato').textContent = fmt(inc);
+            document.getElementById('kpi-emesse').textContent = fmt(eme);
+            document.getElementById('kpi-netto').textContent = fmt(net);
+            document.getElementById('kpi-stipendi').textContent = fmt(sti);
+
+            const map = {};
+            appState.invoices.forEach(inv => {
+                if (!map[inv.mechanic]) map[inv.mechanic] = { name: inv.mechanic, count: 0, netto: 0, stipendio: 0 };
+                map[inv.mechanic].count += 1;
+                map[inv.mechanic].netto += inv.guadagnoNetto;
+                map[inv.mechanic].stipendio += inv.stipendio;
+            });
+
+            const empGrid = document.getElementById('employee-summary-grid');
+            const emps = Object.values(map).sort((a, b) => b.stipendio - a.stipendio);
+            if (!emps.length) {
+                empGrid.innerHTML = '<div class="col-span-full text-center py-6 text-zinc-500 text-sm">Nessuna fattura registrata.</div>';
+            } else {
+                empGrid.innerHTML = emps.map(e => `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-white text-sm">${esc(e.name)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 text-[10px] font-semibold">${e.count} fatture</span>
+                        </div>
+                        <div class="text-xs text-zinc-400">Guadagno netto generato: <strong class="text-sky-400">${fmt(e.netto)}</strong></div>
+                        <div class="pt-2 border-t border-zinc-800">
+                            <span class="text-[10px] uppercase tracking-wider text-zinc-500 block">Stipendio da dare</span>
+                            <span class="text-lg font-extrabold text-emerald-400">${fmt(e.stipendio)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const q = document.getElementById('filter-search').value.trim().toLowerCase();
+            const list = appState.invoices.filter(i => !q || i.mechanic.toLowerCase().includes(q) || (i.client && i.client.toLowerCase().includes(q)));
+            const tbody = document.getElementById('history-table-body');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-zinc-500">Nessuna fattura trovata.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(inv => {
+                const d = new Date(inv.date);
+                const ds = d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <tr class="hover:bg-zinc-800/40 transition">
+                        <td class="px-4 py-3 text-zinc-400 whitespace-nowrap">${ds}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-white">${esc(inv.mechanic)}</div>
+                            <div class="text-[11px] text-zinc-400">${esc(inv.rankName)} (${inv.rankPercent}%)</div>
+                        </td>
+                        <td class="px-4 py-3 text-zinc-300">${esc(inv.client) || '-'}</td>
+                        <td class="px-4 py-3 text-right font-semibold text-amber-400 whitespace-nowrap">${fmt(inv.fatturaDaEmettere)}</td>
+                        <td class="px-4 py-3 text-right text-white whitespace-nowrap">${fmt(inv.totaleIncassato)}</td>
+                        <td class="px-4 py-3 text-right text-sky-400 font-semibold whitespace-nowrap">${fmt(inv.guadagnoNetto)}</td>
+                        <td class="px-4 py-3 text-right text-emerald-400 font-bold whitespace-nowrap">${fmt(inv.stipendio)}</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <button type="button" onclick="deleteInvoice('${inv.id}')"
+                                class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold transition cursor-pointer">
+                                Elimina
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteInvoice(id) {
+            openConfirm('Elimina fattura', 'Vuoi eliminare questa fattura dallo storico?', () => {
+                appState.invoices = appState.invoices.filter(i => i.id !== id);
+                saveState();
+                renderHistory();
+                showToast('Fattura eliminata.', 'info');
+            });
+        }
+
+        function confirmClearAllInvoices() {
+            if (!appState.invoices.length) return showToast('Lo storico è già vuoto.', 'info');
+            openConfirm('Azzera storico', 'Eliminare TUTTE le fatture salvate? Azione irreversibile.', () => {
+                appState.invoices = [];
+                saveState();
+                renderHistory();
+                showToast('Storico azzerato.', 'success');
+            });
+        }
+
+        // ========================================================
+        // SCHEDA 3: IMPOSTAZIONI (AREA DIRETTORI)
+        // ========================================================
+        function renderSettings() {
+            document.getElementById('setting-webhook-url').value = appState.webhookUrl || '';
+            document.getElementById('setting-new-pin').value = '';
+
+            // Gradi
+            document.getElementById('ranks-list-container').innerHTML = appState.ranks.map(r => `
+                <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3">
+                    <span class="font-semibold text-white text-sm">${esc(r.name)}</span>
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex items-center bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1">
+                            <input type="number" min="0" max="100" step="1" value="${r.percent}"
+                                onchange="updateRankPercent('${r.id}', this.value)"
+                                class="w-12 bg-transparent text-amber-400 font-bold text-xs text-right focus:outline-none">
+                            <span class="text-zinc-400 text-xs ml-1">%</span>
+                        </div>
+                        <button type="button" onclick="deleteRank('${r.id}')"
+                            class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold transition cursor-pointer">
+                            Elimina
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Editor Prezzi Modifiche Extra
+            document.getElementById('extra-prices-editor-body').innerHTML = appState.part3Items.map(item => {
+                const margin = item.price - item.cost;
+                return `
+                    <tr class="hover:bg-zinc-800/30 transition">
+                        <td class="px-4 py-2.5 font-medium text-white">${esc(item.name)}</td>
+                        <td class="px-4 py-2.5 text-right">
+                            <input type="number" min="0" step="50" id="edit-cost-${item.id}" value="${item.cost}"
+                                oninput="updateExtraMarginPreview('${item.id}')"
+                                class="w-28 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-rose-400 font-semibold text-xs text-right focus:outline-none focus:border-amber-500">
+                        </td>
+                        <td class="px-4 py-2.5 text-right">
+                            <input type="number" min="0" step="50" id="edit-price-${item.id}" value="${item.price}"
+                                oninput="updateExtraMarginPreview('${item.id}')"
+                                class="w-28 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-amber-400 font-semibold text-xs text-right focus:outline-none focus:border-amber-500">
+                        </td>
+                        <td id="edit-margin-${item.id}" class="px-4 py-2.5 text-right font-bold ${margin >= 0 ? 'text-emerald-400' : 'text-rose-400'} whitespace-nowrap">
+                            ${fmt(margin)}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateExtraMarginPreview(id) {
+            const cost = parseFloat(document.getElementById(`edit-cost-${id}`).value) || 0;
+            const price = parseFloat(document.getElementById(`edit-price-${id}`).value) || 0;
+            const m = price - cost;
+            const el = document.getElementById(`edit-margin-${id}`);
+            el.textContent = fmt(m);
+            el.className = `px-4 py-2.5 text-right font-bold whitespace-nowrap ${m >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
+
+        function saveExtraPrices() {
+            appState.part3Items = appState.part3Items.map(item => ({
+                ...item,
+                cost: Math.max(0, parseFloat(document.getElementById(`edit-cost-${item.id}`).value) || 0),
+                price: Math.max(0, parseFloat(document.getElementById(`edit-price-${item.id}`).value) || 0)
+            }));
+            saveState();
+            renderAllParts();
+            showToast('Prezzi Modifiche Extra salvati con successo!', 'success');
+        }
+
+        function confirmResetExtraPrices() {
+            openConfirm('Ripristina prezzi default', 'Vuoi riportare tutti i 20 prezzi delle Modifiche Extra ai valori iniziali?', () => {
+                appState.part3Items = JSON.parse(JSON.stringify(DEFAULT_PART3_ITEMS));
+                saveState();
+                renderSettings();
+                renderAllParts();
+                showToast('Prezzi Extra ripristinati ai valori default.', 'info');
+            });
+        }
+
+        function changeDirectorPin(e) {
+            e.preventDefault();
+            const np = document.getElementById('setting-new-pin').value.trim();
+            if (np.length < 3) return showToast('Il PIN deve avere almeno 3 caratteri.', 'warning');
+            appState.directorsPin = np;
+            saveState();
+            document.getElementById('setting-new-pin').value = '';
+            showToast('PIN Direttori aggiornato!', 'success');
+        }
+
+        function saveWebhookUrl() {
+            appState.webhookUrl = document.getElementById('setting-webhook-url').value.trim();
+            saveState();
+            showToast(appState.webhookUrl ? 'URL Webhook salvato!' : 'URL Webhook rimosso.', 'success');
+        }
+
+        async function sendTestWebhook() {
+            appState.webhookUrl = document.getElementById('setting-webhook-url').value.trim();
+            saveState();
+            await sendDiscordWebhook({
+                username: 'Officina RP Manager',
+                embeds: [{
+                    title: '✅ Test Webhook Riuscito!',
+                    description: 'Il gestionale **Officina RP Manager** è collegato correttamente a questo canale Discord.',
+                    color: 5763719,
+                    timestamp: new Date().toISOString()
+                }]
+            }, true);
+        }
+
+        function addRank(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-rank-name').value.trim();
+            const pct = Math.min(100, Math.max(0, parseInt(document.getElementById('new-rank-pct').value) || 0));
+            if (!name) return;
+            appState.ranks.push({ id: 'r-' + Date.now(), name, percent: pct });
+            saveState();
+            document.getElementById('new-rank-name').value = '';
+            document.getElementById('new-rank-pct').value = '';
+            renderSettings();
+            showToast(`Grado "${name}" aggiunto!`, 'success');
+        }
+
+        function updateRankPercent(id, val) {
+            const r = appState.ranks.find(x => x.id === id);
+            if (!r) return;
+            r.percent = Math.min(100, Math.max(0, parseInt(val) || 0));
+            saveState();
+            showToast(`Percentuale ${r.name} aggiornata al ${r.percent}%.`, 'success');
+        }
+
+        function deleteRank(id) {
+            if (appState.ranks.length <= 1) return showToast('Deve rimanere almeno un grado.', 'warning');
+            appState.ranks = appState.ranks.filter(x => x.id !== id);
+            saveState();
+            renderSettings();
+            showToast('Grado eliminato.', 'info');
+        }
+
+        // ========================================================
+        // INIT
+        // ========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateLockIcons();
+            updateBadges();
+            renderAllParts();
+            switchTab('nuova-fattura');
+        });
+    </script>
+</body>
+</html>
