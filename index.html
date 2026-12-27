@@ -94,7 +94,7 @@
             </div>
             <form onsubmit="submitPin(event)" class="space-y-4">
                 <div>
-                    <input type="password" id="pin-input" placeholder="PIN (default: 0000)" autocomplete="off"
+                    <input type="password" id="pin-input" placeholder="Inserisci PIN" autocomplete="off"
                         class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-center text-lg font-bold tracking-widest focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition">
                     <p id="pin-error" class="hidden text-rose-400 text-xs mt-2 text-center font-medium">PIN errato. Riprova.</p>
                 </div>
@@ -488,7 +488,7 @@
                     <h2 class="text-base font-bold text-white mb-1">PIN Area Direttori</h2>
                     <p class="text-xs text-zinc-400 mb-4">Cambia il codice richiesto per aprire Storico e Impostazioni.</p>
                     <form onsubmit="changeDirectorPin(event)" class="flex flex-col sm:flex-row gap-2.5">
-                        <input type="text" id="setting-new-pin" required minlength="3" placeholder="Nuovo PIN (es. 5678)"
+                        <input type="text" id="setting-new-pin" required minlength="3" placeholder="Nuovo PIN (es. 9584)"
                             class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
                         <button type="submit"
                             class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer shrink-0">
@@ -581,7 +581,7 @@
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v7 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -636,16 +636,20 @@
         ];
 
         const DEFAULT_RANKS = [
-            { id: 'r1', name: 'Apprendista', percent: 30 },
-            { id: 'r2', name: 'Meccanico', percent: 40 },
-            { id: 'r3', name: 'Capo Officina', percent: 50 },
-            { id: 'r4', name: 'Direttore', percent: 60 }
+            { id: 'r1', name: 'In prova', percent: 5 },
+            { id: 'r2', name: 'Meccanico', percent: 10 },
+            { id: 'r3', name: 'Meccanico esperto', percent: 15 },
+            { id: 'r4', name: 'Vice direttore', percent: 20 },
+            { id: 'r5', name: 'Direttore', percent: 30 }
         ];
+
+        const DEFAULT_PIN = '9584';
+        const DEFAULT_WEBHOOK_URL = 'https://discord.com/api/webhooks/1586847036714520779/nBkEDuPilGnDs5R7dWMz_AaWrUDZvYutYgmu4xjCVGmkNknLAKlSpDrdSk5R65aN981t';
 
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_directors_v4';
+        const STORAGE_KEY = 'officina_rp_manager_directors_v7';
 
         let appState = loadState();
         let quantities = {};
@@ -658,8 +662,8 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
                     return {
-                        directorsPin: '9584',
-                        webhookUrl: '',
+                        directorsPin: DEFAULT_PIN,
+                        webhookUrl: DEFAULT_WEBHOOK_URL,
                         ranks: JSON.parse(JSON.stringify(DEFAULT_RANKS)),
                         part3Items: JSON.parse(JSON.stringify(DEFAULT_PART3_ITEMS)),
                         invoices: []
@@ -667,8 +671,8 @@
                 }
                 const parsed = JSON.parse(raw);
                 return {
-                    directorsPin: typeof parsed.directorsPin === 'string' && parsed.directorsPin.length ? parsed.directorsPin : '1234',
-                    webhookUrl: typeof parsed.webhookUrl === 'string' ? parsed.webhookUrl : '',
+                    directorsPin: typeof parsed.directorsPin === 'string' && parsed.directorsPin.length ? parsed.directorsPin : DEFAULT_PIN,
+                    webhookUrl: typeof parsed.webhookUrl === 'string' && parsed.webhookUrl.trim().length ? parsed.webhookUrl : DEFAULT_WEBHOOK_URL,
                     ranks: Array.isArray(parsed.ranks) && parsed.ranks.length ? parsed.ranks : JSON.parse(JSON.stringify(DEFAULT_RANKS)),
                     part3Items: Array.isArray(parsed.part3Items) && parsed.part3Items.length === DEFAULT_PART3_ITEMS.length
                         ? parsed.part3Items
@@ -677,8 +681,8 @@
                 };
             } catch (e) {
                 return {
-                    directorsPin: '9584',
-                    webhookUrl: '',
+                    directorsPin: DEFAULT_PIN,
+                    webhookUrl: DEFAULT_WEBHOOK_URL,
                     ranks: JSON.parse(JSON.stringify(DEFAULT_RANKS)),
                     part3Items: JSON.parse(JSON.stringify(DEFAULT_PART3_ITEMS)),
                     invoices: []
@@ -1095,7 +1099,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager' },
+                    footer: { text: 'Officina RP Manager v7' },
                     timestamp: inv.date
                 }]
             };
