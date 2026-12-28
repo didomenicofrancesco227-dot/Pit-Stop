@@ -142,14 +142,14 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div>
                                 <label for="inv-meccanico" class="block text-xs font-medium text-zinc-300 mb-1.5">Nome Meccanico *</label>
-                                <input type="text" id="inv-meccanico" list="meccanici-suggeriti" placeholder="Es. Marco Rossi"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500 transition">
-                                <datalist id="meccanici-suggeriti"></datalist>
+                                <select id="inv-meccanico" required onchange="onEmployeeChange()"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500 transition cursor-pointer">
+                                </select>
                             </div>
                             <div>
-                                <label for="inv-grado" class="block text-xs font-medium text-zinc-300 mb-1.5">Grado *</label>
-                                <select id="inv-grado" onchange="recalculateAll()"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500 transition cursor-pointer">
+                                <label for="inv-grado" class="block text-xs font-medium text-zinc-300 mb-1.5">Grado (automatico)</label>
+                                <select id="inv-grado" disabled aria-disabled="true"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800 text-zinc-300 text-sm cursor-not-allowed opacity-90">
                                 </select>
                             </div>
                             <div>
@@ -207,35 +207,67 @@
                         <div class="p-5 sm:p-6 bg-zinc-800/40 border-b border-zinc-800">
                             <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30 mb-1.5">Parte 2</span>
                             <h2 class="text-base sm:text-lg font-bold text-white">Modifiche Estetiche (Ordini Cliente)</h2>
-                            <p class="text-xs text-zinc-400 mt-0.5">Pagato in automatico in gioco (incluso nel calcolo stipendio, <strong>escluso</strong> dalla fattura manuale).</p>
+                            <p class="text-xs text-zinc-400 mt-0.5">Se fatto da <strong>dipendente per il cliente</strong> entra nella fattura da emettere; se fatto <strong>dal cliente</strong> è già pagato in automatico e non viene sommato.</p>
                         </div>
 
                         <div class="p-5 sm:p-6 space-y-5">
-                            <div class="bg-zinc-950 p-4 rounded-xl border border-sky-500/30">
-                                <label for="p2-totale-input" class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1.5">
-                                    Totale Ordini Cliente ($) *
-                                </label>
-                                <div class="relative">
-                                    <input type="number" id="p2-totale-input" min="0" step="100" placeholder="0" oninput="recalculateAll()"
-                                        class="w-full pl-4 pr-10 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-sky-400 text-white text-xl font-extrabold focus:outline-none transition">
-                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sky-400 font-bold text-lg">$</span>
+                            <!-- Domanda preliminare prima di aprire il menu Parte 2 -->
+                            <div id="p2-origin-gate" class="bg-zinc-950 p-4 sm:p-5 rounded-xl border border-sky-500/40 space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                        <p class="text-sm font-bold text-white">Chi ha effettuato l'ordine?</p>
+                                        <p class="text-xs text-zinc-400">Seleziona l'origine prima di aprire il menu delle modifiche estetiche.</p>
+                                    </div>
+                                    <span id="p2-origin-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 self-start sm:self-auto">
+                                        Da selezionare
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <button type="button" id="btn-p2-employee" onclick="selectPart2Origin('employee')"
+                                        class="p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-sky-400 text-left transition cursor-pointer">
+                                        <div class="text-sm font-bold text-white">dipendente per il cliente</div>
+                                    </button>
+                                    <button type="button" id="btn-p2-client" onclick="selectPart2Origin('client')"
+                                        class="p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-amber-400 text-left transition cursor-pointer">
+                                        <div class="text-sm font-bold text-white">dal cliente</div>
+                                    </button>
                                 </div>
                             </div>
 
-                            <div id="part2-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                            <div id="part2-content" class="hidden space-y-5 fade-in">
+                                <div class="flex items-center justify-between gap-2 text-xs bg-sky-500/10 border border-sky-500/30 rounded-xl px-3.5 py-2.5">
+                                    <span id="p2-active-origin-label" class="text-sky-300 font-semibold">dipendente per il cliente</span>
+                                    <button type="button" onclick="resetPart2Origin()" class="text-zinc-300 hover:text-white underline cursor-pointer">
+                                        Cambia scelta
+                                    </button>
+                                </div>
 
-                            <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Ricavo Ordini Cliente</span>
-                                    <span id="p2-ricavo" class="text-sm font-bold text-white">0 $</span>
+                                <div class="bg-zinc-950 p-4 rounded-xl border border-sky-500/30">
+                                    <label for="p2-totale-input" class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1.5">
+                                        Totale Ordini Cliente ($) *
+                                    </label>
+                                    <div class="relative">
+                                        <input type="number" id="p2-totale-input" min="0" step="100" placeholder="0" oninput="recalculateAll()"
+                                            class="w-full pl-4 pr-10 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-sky-400 text-white text-xl font-extrabold focus:outline-none transition">
+                                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sky-400 font-bold text-lg">$</span>
+                                    </div>
                                 </div>
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Costo Azienda Parte 2</span>
-                                    <span id="p2-costo" class="text-sm font-bold text-rose-400">0 $</span>
-                                </div>
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Guadagno Netto Parte 2</span>
-                                    <span id="p2-netto" class="text-sm font-bold text-emerald-400">0 $</span>
+
+                                <div id="part2-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+                                <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Ricavo Ordini Cliente</span>
+                                        <span id="p2-ricavo" class="text-sm font-bold text-white">0 $</span>
+                                    </div>
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Costo Azienda Parte 2</span>
+                                        <span id="p2-costo" class="text-sm font-bold text-rose-400">0 $</span>
+                                    </div>
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Guadagno Netto Parte 2</span>
+                                        <span id="p2-netto" class="text-sm font-bold text-emerald-400">0 $</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -249,21 +281,53 @@
                             <p class="text-xs text-zinc-400 mt-0.5">Prezzi cliente e costi aziendali calcolati in automatico (modificabili nell'Area Direttori).</p>
                         </div>
 
-                        <div class="p-5 sm:p-6 space-y-4">
-                            <div id="part3-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        <div class="p-5 sm:p-6 space-y-5">
+                            <!-- Domanda preliminare prima di aprire il menu Parte 3 -->
+                            <div id="p3-choice-gate" class="bg-zinc-950 p-4 sm:p-5 rounded-xl border border-orange-500/40 space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                        <p class="text-sm font-bold text-white">Ci sono modifiche extra?</p>
+                                        <p class="text-xs text-zinc-400">Seleziona se ci sono modifiche extra prima di aprire il listino.</p>
+                                    </div>
+                                    <span id="p3-choice-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 self-start sm:self-auto">
+                                        Da selezionare
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <button type="button" id="btn-p3-yes" onclick="selectPart3Choice('yes')"
+                                        class="p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-orange-400 text-left transition cursor-pointer">
+                                        <div class="text-sm font-bold text-white">Sì, ci sono modifiche extra</div>
+                                    </button>
+                                    <button type="button" id="btn-p3-no" onclick="selectPart3Choice('no')"
+                                        class="p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-emerald-400 text-left transition cursor-pointer">
+                                        <div class="text-sm font-bold text-white">No, nessuna modifica extra</div>
+                                    </button>
+                                </div>
+                            </div>
 
-                            <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Totale Cliente Parte 3</span>
-                                    <span id="p3-ricavo" class="text-sm font-bold text-amber-400">0 $</span>
+                            <div id="part3-content" class="hidden space-y-4 fade-in">
+                                <div class="flex items-center justify-between gap-2 text-xs bg-orange-500/10 border border-orange-500/30 rounded-xl px-3.5 py-2.5">
+                                    <span class="text-orange-300 font-semibold">Sì, ci sono modifiche extra</span>
+                                    <button type="button" onclick="resetPart3Choice()" class="text-zinc-300 hover:text-white underline cursor-pointer">
+                                        Cambia scelta
+                                    </button>
                                 </div>
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Costo Azienda Parte 3</span>
-                                    <span id="p3-costo" class="text-sm font-bold text-rose-400">0 $</span>
-                                </div>
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Guadagno Netto Parte 3</span>
-                                    <span id="p3-netto" class="text-sm font-bold text-emerald-400">0 $</span>
+
+                                <div id="part3-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+                                <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Totale Cliente Parte 3</span>
+                                        <span id="p3-ricavo" class="text-sm font-bold text-amber-400">0 $</span>
+                                    </div>
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Costo Azienda Parte 3</span>
+                                        <span id="p3-costo" class="text-sm font-bold text-rose-400">0 $</span>
+                                    </div>
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Guadagno Netto Parte 3</span>
+                                        <span id="p3-netto" class="text-sm font-bold text-emerald-400">0 $</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -284,13 +348,13 @@
                         <!-- Fattura da emettere (Evidenziato) -->
                         <div class="p-4 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-600/15 border-2 border-amber-500/70">
                             <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">
-                                Fattura da emettere (Parte 1 + Parte 3)
+                                Fattura da emettere
                             </div>
                             <div id="sum-fattura-emettere" class="text-3xl font-extrabold text-amber-400">
                                 0 $
                             </div>
                             <p class="text-[11px] text-amber-200/80 mt-1.5 leading-snug">
-                                Tagliando (85.000 $ se spuntato) + Modifiche Extra.
+                                Tagliando (85.000 $ se spuntato) + Modifiche Extra + Ordini Cliente (solo se dipendente; se dal cliente è già pagato).
                             </p>
                         </div>
 
@@ -377,8 +441,9 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label for="mech-car-nome" class="block text-xs font-medium text-zinc-300 mb-1.5">Nome Meccanico *</label>
-                                <input type="text" id="mech-car-nome" list="meccanici-suggeriti" placeholder="Es. Marco Rossi"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                                <select id="mech-car-nome" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition cursor-pointer">
+                                </select>
                             </div>
                             <div>
                                 <label for="mech-car-targa" class="block text-xs font-medium text-zinc-300 mb-1.5">Targa / Modello Auto</label>
@@ -481,7 +546,7 @@
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • v20 • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v27 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -543,16 +608,25 @@
             { id: 'r5', name: 'Direttore', percent: 30 }
         ];
 
+        const EMPLOYEES = [
+            { name: 'Malley', rankName: 'Direttore' },
+            { name: 'Rocco', rankName: 'Direttore' },
+            { name: 'Delia', rankName: 'Direttore' },
+            { name: 'Céline', rankName: 'Vice direttore' },
+            { name: 'Santiago', rankName: 'Vice direttore' }
+        ];
         const DEFAULT_PIN = '9584';
         const DEFAULT_WEBHOOK_URL = 'https://discord.com/api/webhooks/1587157158179643422/qezGZpdOnAdBtUr3ZTdetnrjuO8s5kp7-9AFupsizSL0pEMtK9KZO6CMfNWtZrrskGoA';
 
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_v20';
+        const STORAGE_KEY = 'officina_rp_manager_v27';
 
         let appState = loadState();
         let quantities = {};
+        let part2Origin = null; // 'employee' | 'client' | null
+        let part3Choice = null; // 'yes' | 'no' | null
         let mechQuantities = {};
         let isDirectorsUnlocked = false;
         let pendingTabAfterPin = null;
@@ -690,11 +764,12 @@
 
             if (tabId === 'nuova-fattura') {
                 populateRanksDropdown();
-                updateMechanicsDatalist();
+                populateEmployeesDropdowns();
+                onEmployeeChange();
                 renderAllParts();
                 recalculateAll();
             } else if (tabId === 'auto-meccanico') {
-                updateMechanicsDatalist();
+                populateEmployeesDropdowns();
                 renderMechCarParts();
                 recalculateMechCar();
             }
@@ -762,6 +837,103 @@
             }
         }
 
+        function selectPart2Origin(origin) {
+            part2Origin = origin;
+            const content = document.getElementById('part2-content');
+            const badge = document.getElementById('p2-origin-badge');
+            const btnEmp = document.getElementById('btn-p2-employee');
+            const btnCli = document.getElementById('btn-p2-client');
+
+            btnEmp.className = 'p-3.5 rounded-xl border text-left transition cursor-pointer ' + (
+                origin === 'employee'
+                    ? 'border-sky-400 bg-sky-500/15'
+                    : 'border-zinc-700 bg-zinc-900 hover:border-sky-400'
+            );
+            btnCli.className = 'p-3.5 rounded-xl border text-left transition cursor-pointer ' + (
+                origin === 'client'
+                    ? 'border-amber-400 bg-amber-500/15'
+                    : 'border-zinc-700 bg-zinc-900 hover:border-amber-400'
+            );
+
+            const activeLabel = document.getElementById('p2-active-origin-label');
+            content.classList.remove('hidden');
+            if (origin === 'employee') {
+                badge.textContent = 'dipendente per il cliente';
+                badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 self-start sm:self-auto';
+                if (activeLabel) {
+                    activeLabel.textContent = 'dipendente per il cliente';
+                    activeLabel.className = 'text-sky-300 font-semibold';
+                }
+            } else {
+                badge.textContent = 'dal cliente';
+                badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 self-start sm:self-auto';
+                if (activeLabel) {
+                    activeLabel.textContent = 'dal cliente (già pagato, escluso dalla fattura da emettere)';
+                    activeLabel.className = 'text-amber-300 font-semibold';
+                }
+            }
+            recalculateAll();
+        }
+
+        function resetPart2Origin() {
+            part2Origin = null;
+            document.getElementById('part2-content').classList.add('hidden');
+            document.getElementById('p2-totale-input').value = '';
+            PART2_ITEMS.forEach(item => { quantities[item.id] = 0; });
+            renderAllParts();
+            const badge = document.getElementById('p2-origin-badge');
+            badge.textContent = 'Da selezionare';
+            badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 self-start sm:self-auto';
+            document.getElementById('btn-p2-employee').className = 'p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-sky-400 text-left transition cursor-pointer';
+            document.getElementById('btn-p2-client').className = 'p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-amber-400 text-left transition cursor-pointer';
+            recalculateAll();
+        }
+
+        function selectPart3Choice(choice) {
+            part3Choice = choice;
+            const content = document.getElementById('part3-content');
+            const badge = document.getElementById('p3-choice-badge');
+            const btnYes = document.getElementById('btn-p3-yes');
+            const btnNo = document.getElementById('btn-p3-no');
+
+            btnYes.className = 'p-3.5 rounded-xl border text-left transition cursor-pointer ' + (
+                choice === 'yes'
+                    ? 'border-orange-400 bg-orange-500/15'
+                    : 'border-zinc-700 bg-zinc-900 hover:border-orange-400'
+            );
+            btnNo.className = 'p-3.5 rounded-xl border text-left transition cursor-pointer ' + (
+                choice === 'no'
+                    ? 'border-emerald-400 bg-emerald-500/15'
+                    : 'border-zinc-700 bg-zinc-900 hover:border-emerald-400'
+            );
+
+            if (choice === 'yes') {
+                content.classList.remove('hidden');
+                badge.textContent = 'Modifiche extra attive';
+                badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40 self-start sm:self-auto';
+            } else {
+                content.classList.add('hidden');
+                appState.part3Items.forEach(item => { quantities[item.id] = 0; });
+                renderAllParts();
+                badge.textContent = 'Nessuna modifica extra';
+                badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 self-start sm:self-auto';
+            }
+            recalculateAll();
+        }
+
+        function resetPart3Choice() {
+            part3Choice = null;
+            document.getElementById('part3-content').classList.add('hidden');
+            appState.part3Items.forEach(item => { quantities[item.id] = 0; });
+            renderAllParts();
+            const badge = document.getElementById('p3-choice-badge');
+            badge.textContent = 'Da selezionare';
+            badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 self-start sm:self-auto';
+            document.getElementById('btn-p3-yes').className = 'p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-orange-400 text-left transition cursor-pointer';
+            document.getElementById('btn-p3-no').className = 'p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-emerald-400 text-left transition cursor-pointer';
+            recalculateAll();
+        }
+
         function onToggleTagliando() {
             const checked = document.getElementById('toggle-tagliando').checked;
             document.getElementById('part1-content').classList.toggle('hidden', !checked);
@@ -780,10 +952,37 @@
             }
         }
 
-        function updateMechanicsDatalist() {
-            const dl = document.getElementById('meccanici-suggeriti');
-            const names = [...new Set(appState.invoices.map(i => i.mechanic).filter(Boolean))];
-            dl.innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+        function populateEmployeesDropdowns() {
+            const prevInv = document.getElementById('inv-meccanico')?.value || '';
+            const prevMech = document.getElementById('mech-car-nome')?.value || '';
+            const optionsHtml = '<option value="">-- Seleziona dipendente --</option>' +
+                EMPLOYEES.map(e => `<option value="${esc(e.name)}">${esc(e.name)} (${esc(e.rankName)})</option>`).join('');
+
+            const invSel = document.getElementById('inv-meccanico');
+            if (invSel) {
+                invSel.innerHTML = optionsHtml;
+                if (EMPLOYEES.some(e => e.name === prevInv)) invSel.value = prevInv;
+            }
+            const mechSel = document.getElementById('mech-car-nome');
+            if (mechSel) {
+                mechSel.innerHTML = optionsHtml;
+                if (EMPLOYEES.some(e => e.name === prevMech)) mechSel.value = prevMech;
+            }
+        }
+
+        function onEmployeeChange() {
+            const empName = document.getElementById('inv-meccanico')?.value || '';
+            const emp = EMPLOYEES.find(e => e.name === empName);
+            const rankSel = document.getElementById('inv-grado');
+            if (rankSel) {
+                if (emp) {
+                    const matched = appState.ranks.find(r => r.name.toLowerCase() === emp.rankName.toLowerCase());
+                    rankSel.value = matched ? matched.id : '';
+                } else {
+                    rankSel.value = '';
+                }
+            }
+            recalculateAll();
         }
 
         // ========================================================
@@ -806,32 +1005,38 @@
             }
             const p1Netto = p1Ricavo - p1Costo;
 
-            const p2Ricavo = Math.max(0, parseFloat(document.getElementById('p2-totale-input').value) || 0);
+            const isP2Employee = part2Origin === 'employee';
+            const isP2Active = part2Origin === 'employee' || part2Origin === 'client';
+            const p2Ricavo = isP2Active ? Math.max(0, parseFloat(document.getElementById('p2-totale-input').value) || 0) : 0;
             let p2Costo = 0;
             const p2Used = [];
-            PART2_ITEMS.forEach(item => {
-                const q = quantities[item.id] || 0;
-                if (q > 0) {
-                    p2Costo += q * item.cost;
-                    p2Used.push({ name: item.name, qty: q, cost: item.cost * q });
-                }
-            });
+            if (isP2Active) {
+                PART2_ITEMS.forEach(item => {
+                    const q = quantities[item.id] || 0;
+                    if (q > 0) {
+                        p2Costo += q * item.cost;
+                        p2Used.push({ name: item.name, qty: q, cost: item.cost * q });
+                    }
+                });
+            }
             const p2Netto = p2Ricavo - p2Costo;
 
             let p3Ricavo = 0;
             let p3Costo = 0;
             const p3Used = [];
-            appState.part3Items.forEach(item => {
-                const q = quantities[item.id] || 0;
-                if (q > 0) {
-                    p3Ricavo += q * item.price;
-                    p3Costo += q * item.cost;
-                    p3Used.push({ name: item.name, qty: q, cost: item.cost * q, price: item.price * q });
-                }
-            });
+            if (part3Choice === 'yes') {
+                appState.part3Items.forEach(item => {
+                    const q = quantities[item.id] || 0;
+                    if (q > 0) {
+                        p3Ricavo += q * item.price;
+                        p3Costo += q * item.cost;
+                        p3Used.push({ name: item.name, qty: q, cost: item.cost * q, price: item.price * q });
+                    }
+                });
+            }
             const p3Netto = p3Ricavo - p3Costo;
 
-            const fatturaDaEmettere = p1Ricavo + p3Ricavo;
+            const fatturaDaEmettere = p1Ricavo + p3Ricavo + (isP2Employee ? p2Ricavo : 0);
             const totaleIncassato = p1Ricavo + p2Ricavo + p3Ricavo;
             const costoTotale = p1Costo + p2Costo + p3Costo;
             const guadagnoNetto = totaleIncassato - costoTotale;
@@ -922,7 +1127,7 @@
                 { name: '🛠️ Parte 1 - Manutenzione (85.000 $)', value: p1Txt, inline: false },
                 { name: `🎨 Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)})`, value: p2Txt, inline: false },
                 { name: `⚡ Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)})`, value: p3Txt, inline: false },
-                { name: '📄 Fattura da Emettere (1+3)', value: `**${fmt(inv.fatturaDaEmettere)}**`, inline: true },
+                { name: '📄 Fattura da Emettere', value: `**${fmt(inv.fatturaDaEmettere)}**`, inline: true },
                 { name: '💵 Totale Incassato (1+2+3)', value: `**${fmt(inv.totaleIncassato)}**`, inline: true },
                 { name: '📦 Costo Totale Azienda', value: fmt(inv.costoTotale), inline: true },
                 { name: '📈 Guadagno Netto Azienda', value: `**${fmt(inv.guadagnoNetto)}**`, inline: true },
@@ -936,7 +1141,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager v20' },
+                    footer: { text: 'Officina RP Manager v27' },
                     timestamp: inv.date
                 }]
             };
@@ -976,15 +1181,26 @@
             }
             const rankId = document.getElementById('inv-grado').value;
             if (!rankId) {
-                showToast('Seleziona il tuo grado prima di inviare la fattura.', 'error');
-                document.getElementById('inv-grado').focus();
+                showToast('Impossibile determinare il grado automatico: verifica il meccanico selezionato.', 'error');
                 return;
             }
-            const p2Raw = document.getElementById('p2-totale-input').value.trim();
-            if (p2Raw === '' || isNaN(parseFloat(p2Raw)) || parseFloat(p2Raw) < 0) {
-                showToast('Inserisci il Totale Ordini Cliente ($) (anche 0 se non presenti).', 'error');
-                document.getElementById('p2-totale-input').focus();
+            if (part2Origin === null) {
+                showToast('Seleziona nella Parte 2 se l\'ordine è stato fatto da un dipendente o dal cliente stesso.', 'error');
+                document.getElementById('p2-origin-gate').scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
+            }
+            if (part3Choice === null) {
+                showToast('Seleziona nella Parte 3 se ci sono modifiche extra o no.', 'error');
+                document.getElementById('p3-choice-gate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (part2Origin === 'employee' || part2Origin === 'client') {
+                const p2Raw = document.getElementById('p2-totale-input').value.trim();
+                if (p2Raw !== '' && (isNaN(parseFloat(p2Raw)) || parseFloat(p2Raw) < 0)) {
+                    showToast('Inserisci un Totale Ordini Cliente ($) valido.', 'error');
+                    document.getElementById('p2-totale-input').focus();
+                    return;
+                }
             }
             const inv = buildInvoiceObject();
             if (inv.totaleIncassato <= 0 && inv.costoTotale <= 0) {
@@ -999,7 +1215,7 @@
 
             appState.invoices.unshift(inv);
             saveState();
-            updateMechanicsDatalist();
+            populateEmployeesDropdowns();
 
             if (appState.webhookUrl && appState.webhookUrl.trim()) {
                 const ok = await sendDiscordWebhook(buildDiscordEmbed(inv), false);
@@ -1037,7 +1253,7 @@
                 `\n**Parte 1 - Manutenzione (85.000 $):**\n${p1Txt}`,
                 `**Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)}):**\n${p2Txt}`,
                 `**Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)}):**\n${p3Txt}`,
-                `\n**Fattura da emettere (1+3):** ${fmt(inv.fatturaDaEmettere)}`,
+                `\n**Fattura da emettere:** ${fmt(inv.fatturaDaEmettere)}`,
                 `**Totale Incassato (1+2+3):** ${fmt(inv.totaleIncassato)}`,
                 `**Costo Totale Azienda:** ${fmt(inv.costoTotale)}`,
                 `**Guadagno Netto Azienda:** ${fmt(inv.guadagnoNetto)}`,
@@ -1064,7 +1280,8 @@
             document.getElementById('inv-note').value = '';
             document.getElementById('toggle-tagliando').checked = false;
             document.getElementById('part1-content').classList.add('hidden');
-            document.getElementById('p2-totale-input').value = '';
+            resetPart2Origin();
+            resetPart3Choice();
             quantities = {};
             renderAllParts();
             recalculateAll();
