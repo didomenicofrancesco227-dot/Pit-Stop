@@ -481,7 +481,7 @@
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • v17 • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v18 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -545,12 +545,12 @@
 
         const DEFAULT_PIN = '9584';
         const DEFAULT_WEBHOOK_URL = 'https://discord.com/api/webhooks/1587157158179643422/qezGZpdOnAdBtUr3ZTdetnrjuO8s5kp7-9AFupsizSL0pEMtK9KZO6CMfNWtZrrskGoA';
-        const SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby7bFo_j95i1FxvnfbmMY4KMGNLwKxgL4PcK0r5umWvqje9uFZ-STKECqY17jLr1FbZMQ/exec'; // Incolla qui l'URL Web App di Google Apps Script
+        const SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyfKb_UIl9kptgphkuhmmAacvpuar3NdWs35D-B8RIgiW0SsDs9hZ3-Yj0-JBfz8DAjNA/exec'; // Incolla qui l'URL Web App di Google Apps Script
 
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_v17';
+        const STORAGE_KEY = 'officina_rp_manager_v18';
 
         let appState = loadState();
         let quantities = {};
@@ -937,7 +937,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager v17' },
+                    footer: { text: 'Officina RP Manager v18' },
                     timestamp: inv.date
                 }]
             };
