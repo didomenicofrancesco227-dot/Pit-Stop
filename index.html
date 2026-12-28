@@ -213,12 +213,12 @@
                                 <div>
                                     <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-1.5">Parte 1</span>
                                     <h2 class="text-base sm:text-lg font-bold text-white">Manutenzione (Tagliando Completo)</h2>
-                                    <p class="text-xs text-zinc-400 mt-0.5">Prezzo fisso fatturato al cliente: <strong class="text-amber-400">40.000 $</strong></p>
+                                    <p class="text-xs text-zinc-400 mt-0.5">Prezzo fisso fatturato al cliente: <strong class="text-amber-400">85.000 $</strong></p>
                                 </div>
                                 <label class="inline-flex items-center gap-3 cursor-pointer select-none bg-zinc-950 px-4 py-2.5 rounded-xl border border-zinc-700 hover:border-amber-500/50 transition shrink-0">
                                     <input type="checkbox" id="toggle-tagliando" onchange="onToggleTagliando()" class="sr-only peer">
                                     <div class="relative w-11 h-6 bg-zinc-700 rounded-full peer peer-checked:bg-amber-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
-                                    <span class="text-xs sm:text-sm font-semibold text-white">Tagliando completo (40.000 $)</span>
+                                    <span class="text-xs sm:text-sm font-semibold text-white">Tagliando completo (85.000 $)</span>
                                 </label>
                             </div>
                         </div>
@@ -229,7 +229,7 @@
                             <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                                 <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
                                     <span class="text-zinc-400 block">Ricavo Parte 1</span>
-                                    <span id="p1-ricavo" class="text-sm font-bold text-white">40.000 $</span>
+                                    <span id="p1-ricavo" class="text-sm font-bold text-white">85.000 $</span>
                                 </div>
                                 <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
                                     <span class="text-zinc-400 block">Costo Azienda Pezzi</span>
@@ -237,7 +237,7 @@
                                 </div>
                                 <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
                                     <span class="text-zinc-400 block">Guadagno Netto Parte 1</span>
-                                    <span id="p1-netto" class="text-sm font-bold text-emerald-400">40.000 $</span>
+                                    <span id="p1-netto" class="text-sm font-bold text-emerald-400">85.000 $</span>
                                 </div>
                             </div>
                         </div>
@@ -331,7 +331,7 @@
                                 0 $
                             </div>
                             <p class="text-[11px] text-amber-200/80 mt-1.5 leading-snug">
-                                Tagliando (40.000 $ se spuntato) + Modifiche Extra.
+                                Tagliando (85.000 $ se spuntato) + Modifiche Extra.
                             </p>
                         </div>
 
@@ -649,7 +649,7 @@
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_directors_v9';
+        const STORAGE_KEY = 'officina_rp_manager_directors_v10';
 
         let appState = loadState();
         let quantities = {};
@@ -1082,7 +1082,7 @@
                 { name: '👨‍🔧 Meccanico', value: inv.mechanic, inline: true },
                 { name: '🏅 Grado', value: `${inv.rankName} (${inv.rankPercent}%)`, inline: true },
                 { name: '🚗 Targa / Cliente', value: inv.client || 'Non specificato', inline: true },
-                { name: '🛠️ Parte 1 - Manutenzione (40.000 $)', value: p1Txt, inline: false },
+                { name: '🛠️ Parte 1 - Manutenzione (85.000 $)', value: p1Txt, inline: false },
                 { name: `🎨 Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)})`, value: p2Txt, inline: false },
                 { name: `⚡ Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)})`, value: p3Txt, inline: false },
                 { name: '📄 Fattura da Emettere (1+3)', value: `**${fmt(inv.fatturaDaEmettere)}**`, inline: true },
@@ -1185,7 +1185,7 @@
                 `**Meccanico:** ${inv.mechanic} (${inv.rankName} - ${inv.rankPercent}%)`,
                 inv.client ? `**Targa / Cliente:** ${inv.client}` : null,
                 inv.note ? `**Note:** ${inv.note}` : null,
-                `\n**Parte 1 - Manutenzione (40.000 $):**\n${p1Txt}`,
+                `\n**Parte 1 - Manutenzione (85.000 $):**\n${p1Txt}`,
                 `**Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)}):**\n${p2Txt}`,
                 `**Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)}):**\n${p3Txt}`,
                 `\n**Fattura da emettere (1+3):** ${fmt(inv.fatturaDaEmettere)}`,
