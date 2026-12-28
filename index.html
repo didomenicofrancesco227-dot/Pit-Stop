@@ -481,7 +481,7 @@
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • v19 • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v20 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -545,12 +545,11 @@
 
         const DEFAULT_PIN = '9584';
         const DEFAULT_WEBHOOK_URL = 'https://discord.com/api/webhooks/1587157158179643422/qezGZpdOnAdBtUr3ZTdetnrjuO8s5kp7-9AFupsizSL0pEMtK9KZO6CMfNWtZrrskGoA';
-        const SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyfKb_UIl9kptgphkuhmmAacvpuar3NdWs35D-B8RIgiW0SsDs9hZ3-Yj0-JBfz8DAjNA/exec'; // Incolla qui l'URL Web App di Google Apps Script
 
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_v19';
+        const STORAGE_KEY = 'officina_rp_manager_v20';
 
         let appState = loadState();
         let quantities = {};
@@ -937,7 +936,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager v19' },
+                    footer: { text: 'Officina RP Manager v20' },
                     timestamp: inv.date
                 }]
             };
@@ -964,23 +963,6 @@
                 return true;
             } catch (err) {
                 showToast(`Errore invio Discord: ${err.message}`, 'error');
-                return false;
-            }
-        }
-
-        async function sendToGoogleSheets(payload) {
-            const url = (SHEETS_WEBHOOK_URL || '').trim();
-            if (!url) return false;
-            try {
-                await fetch(url, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                return true;
-            } catch (err) {
-                console.warn('Errore invio Google Sheets:', err);
                 return false;
             }
         }
@@ -1017,7 +999,6 @@
 
             appState.invoices.unshift(inv);
             saveState();
-            sendToGoogleSheets({ tipo: 'fattura', ...inv });
             updateMechanicsDatalist();
 
             if (appState.webhookUrl && appState.webhookUrl.trim()) {
@@ -1446,7 +1427,6 @@
             btn.disabled = true;
             btn.textContent = 'Invio in corso...';
 
-            sendToGoogleSheets({ tipo: 'auto_meccanico', date: new Date().toISOString(), mechanic, car: targa, total: t.total, note });
             const ok = await sendDiscordWebhook({
                 username: 'Officina RP Manager',
                 embeds: [{
