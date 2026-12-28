@@ -142,6 +142,12 @@
                         </svg>
                         <span>Nuova Fattura</span>
                     </button>
+                    <button onclick="requestTab('auto-meccanico')" id="tab-btn-auto-meccanico" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085"/>
+                        </svg>
+                        <span>Auto Meccanico</span>
+                    </button>
                     <button onclick="requestTab('storico')" id="tab-btn-storico" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap cursor-pointer">
                         <svg id="lock-icon-storico" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
@@ -213,12 +219,12 @@
                                 <div>
                                     <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-1.5">Parte 1</span>
                                     <h2 class="text-base sm:text-lg font-bold text-white">Manutenzione (Tagliando Completo)</h2>
-                                    <p class="text-xs text-zinc-400 mt-0.5">Prezzo fisso fatturato al cliente: <strong class="text-amber-400">85.000 $</strong></p>
+                                    <p class="text-xs text-zinc-400 mt-0.5">Prezzo fisso fatturato al cliente: <strong class="text-amber-400">40.000 $</strong></p>
                                 </div>
                                 <label class="inline-flex items-center gap-3 cursor-pointer select-none bg-zinc-950 px-4 py-2.5 rounded-xl border border-zinc-700 hover:border-amber-500/50 transition shrink-0">
                                     <input type="checkbox" id="toggle-tagliando" onchange="onToggleTagliando()" class="sr-only peer">
                                     <div class="relative w-11 h-6 bg-zinc-700 rounded-full peer peer-checked:bg-amber-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
-                                    <span class="text-xs sm:text-sm font-semibold text-white">Tagliando completo (85.000 $)</span>
+                                    <span class="text-xs sm:text-sm font-semibold text-white">Tagliando completo (40.000 $)</span>
                                 </label>
                             </div>
                         </div>
@@ -229,7 +235,7 @@
                             <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                                 <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
                                     <span class="text-zinc-400 block">Ricavo Parte 1</span>
-                                    <span id="p1-ricavo" class="text-sm font-bold text-white">85.000 $</span>
+                                    <span id="p1-ricavo" class="text-sm font-bold text-white">40.000 $</span>
                                 </div>
                                 <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
                                     <span class="text-zinc-400 block">Costo Azienda Pezzi</span>
@@ -237,7 +243,7 @@
                                 </div>
                                 <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
                                     <span class="text-zinc-400 block">Guadagno Netto Parte 1</span>
-                                    <span id="p1-netto" class="text-sm font-bold text-emerald-400">85.000 $</span>
+                                    <span id="p1-netto" class="text-sm font-bold text-emerald-400">40.000 $</span>
                                 </div>
                             </div>
                         </div>
@@ -254,7 +260,7 @@
                         <div class="p-5 sm:p-6 space-y-5">
                             <div class="bg-zinc-950 p-4 rounded-xl border border-sky-500/30">
                                 <label for="p2-totale-input" class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1.5">
-                                    Totale Ordini Cliente ($)
+                                    Totale Ordini Cliente ($) *
                                 </label>
                                 <div class="relative">
                                     <input type="number" id="p2-totale-input" min="0" step="100" placeholder="0" oninput="recalculateAll()"
@@ -331,7 +337,7 @@
                                 0 $
                             </div>
                             <p class="text-[11px] text-amber-200/80 mt-1.5 leading-snug">
-                                Tagliando (85.000 $ se spuntato) + Modifiche Extra.
+                                Tagliando (40.000 $ se spuntato) + Modifiche Extra.
                             </p>
                         </div>
 
@@ -383,6 +389,133 @@
                                 Copia per Discord
                             </button>
                             <button type="button" onclick="resetInvoiceForm()"
+                                class="w-full py-2 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white font-medium text-xs transition cursor-pointer">
+                                Azzera Modulo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SCHEDA 1B: AUTO MECCANICO (SOLO COSTO PEZZI AZIENDALE)   -->
+        <!-- ======================================================== -->
+        <section id="view-auto-meccanico" class="hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Colonna Sinistra -->
+                <div class="lg:col-span-8 flex flex-col gap-6">
+                    <!-- Dati Meccanico -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877"/>
+                                </svg>
+                                Auto Personale Meccanico (Prezzo di Costo)
+                            </h2>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                Zero Margine
+                            </span>
+                        </div>
+                        <p class="text-xs text-zinc-400 mb-4">
+                            Usa questa sezione quando un meccanico lavora sulla propria auto: paga <strong>esclusivamente il costo aziendale</strong> dei pezzi utilizzati (nessuno stipendio, nessun ricarico cliente).
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label for="mech-car-nome" class="block text-xs font-medium text-zinc-300 mb-1.5">Nome Meccanico *</label>
+                                <input type="text" id="mech-car-nome" list="meccanici-suggeriti" placeholder="Es. Marco Rossi"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                            </div>
+                            <div>
+                                <label for="mech-car-targa" class="block text-xs font-medium text-zinc-300 mb-1.5">Targa / Modello Auto</label>
+                                <input type="text" id="mech-car-targa" placeholder="Es. MECH01 - Elegy"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                            </div>
+                            <div>
+                                <label for="mech-car-note" class="block text-xs font-medium text-zinc-300 mb-1.5">Note (opzionale)</label>
+                                <input type="text" id="mech-car-note" placeholder="Dettagli..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pezzi Parte 1 -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="p-4 sm:p-5 bg-zinc-800/40 border-b border-zinc-800">
+                            <h3 class="text-sm sm:text-base font-bold text-white">Manutenzione (Costo Aziendale)</h3>
+                        </div>
+                        <div class="p-4 sm:p-5">
+                            <div id="mech-p1-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pezzi Parte 2 -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="p-4 sm:p-5 bg-zinc-800/40 border-b border-zinc-800">
+                            <h3 class="text-sm sm:text-base font-bold text-white">Estetica & Kit (Costo Aziendale)</h3>
+                        </div>
+                        <div class="p-4 sm:p-5">
+                            <div id="mech-p2-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pezzi Parte 3 -->
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="p-4 sm:p-5 bg-zinc-800/40 border-b border-zinc-800">
+                            <h3 class="text-sm sm:text-base font-bold text-white">Modifiche Extra (Costo Aziendale)</h3>
+                        </div>
+                        <div class="p-4 sm:p-5">
+                            <div id="mech-p3-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: Riepilogo Sticky -->
+                <div class="lg:col-span-4 lg:sticky lg:top-24">
+                    <div class="bg-zinc-900 border border-emerald-500/40 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <h2 class="text-base font-bold text-white">Riepilogo Auto Meccanico</h2>
+                        <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-600/10 border-2 border-emerald-500/60">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 mb-1">
+                                Totale da Pagare (Costo Pezzi)
+                            </div>
+                            <div id="mech-sum-totale" class="text-3xl font-extrabold text-emerald-400">
+                                0 $
+                            </div>
+                            <p class="text-[11px] text-emerald-200/80 mt-1.5 leading-snug">
+                                Pari esclusivamente a quanto spende l'azienda per i pezzi selezionati.
+                            </p>
+                        </div>
+
+                        <div class="space-y-2 text-xs pt-1">
+                            <div class="flex justify-between py-1.5 border-b border-zinc-800">
+                                <span class="text-zinc-400">Manutenzione</span>
+                                <span id="mech-sum-p1" class="font-bold text-white">0 $</span>
+                            </div>
+                            <div class="flex justify-between py-1.5 border-b border-zinc-800">
+                                <span class="text-zinc-400">Estetica & Kit</span>
+                                <span id="mech-sum-p2" class="font-bold text-white">0 $</span>
+                            </div>
+                            <div class="flex justify-between py-1.5 border-b border-zinc-800">
+                                <span class="text-zinc-400">Modifiche Extra</span>
+                                <span id="mech-sum-p3" class="font-bold text-white">0 $</span>
+                            </div>
+                            <div class="flex justify-between py-1.5 border-b border-zinc-800">
+                                <span class="text-zinc-400">Stipendio / Margine</span>
+                                <span class="font-bold text-zinc-400">0 $</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-col gap-2.5">
+                            <button type="button" id="btn-mech-send" onclick="sendMechCarToDiscord()"
+                                class="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                                Invia su Discord (Auto Meccanico)
+                            </button>
+                            <button type="button" onclick="copyMechCarForDiscord()"
+                                class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 font-semibold text-xs transition cursor-pointer">
+                                Copia per Discord
+                            </button>
+                            <button type="button" onclick="resetMechCarForm()"
                                 class="w-full py-2 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white font-medium text-xs transition cursor-pointer">
                                 Azzera Modulo
                             </button>
@@ -507,7 +640,7 @@
                     </div>
                     <p class="text-xs text-zinc-400 mb-4">Incolla l'URL del webhook del canale Discord per ricevere le fatture in automatico.</p>
                     <div class="flex flex-col gap-2.5">
-                        <input type="url" id="setting-webhook-url" placeholder="https://discord.com/api/webhooks/1587157158179643422/qezGZpdOnAdBtUr3ZTdetnrjuO8s5kp7-9AFupsizSL0pEMtK9KZO6CMfNWtZrrskGoA"
+                        <input type="url" id="setting-webhook-url" placeholder="https://discord.com/api/webhooks/..."
                             class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
                         <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="saveWebhookUrl()"
@@ -588,7 +721,7 @@
         // ========================================================
         // LISTINI PREDEFINITI
         // ========================================================
-        const TAGLIANDO_FIXED_PRICE = 85000;
+        const TAGLIANDO_FIXED_PRICE = 40000;
 
         const PART1_ITEMS = [
             { id: 'p1_olio', name: 'Olio motore', cost: 45 },
@@ -614,13 +747,13 @@
 
         const DEFAULT_PART3_ITEMS = [
             { id: 'p3_assetto', name: 'Kit assetto', cost: 4500, price: 8000 },
-            { id: 'p3_nitro_kit', name: 'Kit installazione nitro (illegale)', cost: 9000, price: 150000 },
-            { id: 'p3_nitro_bombola', name: 'Bombola nitro (illegale)', cost: 4500, price: 50000 },
+            { id: 'p3_nitro_kit', name: 'Kit installazione nitro (illegale)', cost: 9000, price: 50000 },
+            { id: 'p3_nitro_bombola', name: 'Bombola nitro (illegale)', cost: 4500, price: 25000 },
             { id: 'p3_turbo', name: 'Turbocompressore', cost: 22500, price: 28500 },
-            { id: 'p3_i4', name: 'Motore i4', cost: 25000, price: 75000 },
-            { id: 'p3_v6', name: 'Motore v6', cost: 50000, price: 125000 },
-            { id: 'p3_v8', name: 'Motore v8', cost: 90000, price: 225000 },
-            { id: 'p3_v12', name: 'Motore v12', cost: 150000, price: 350000 },
+            { id: 'p3_i4', name: 'Motore i4', cost: 25000, price: 30000 },
+            { id: 'p3_v6', name: 'Motore v6', cost: 50000, price: 70000 },
+            { id: 'p3_v8', name: 'Motore v8', cost: 90000, price: 130000 },
+            { id: 'p3_v12', name: 'Motore v12', cost: 150000, price: 200000 },
             { id: 'p3_elettrico', name: 'Motore elettrico', cost: 27000, price: 40000 },
             { id: 'p3_batteria', name: 'Batteria elettrica', cost: 18000, price: 25000 },
             { id: 'p3_refrigerante', name: 'Refrigerante elettrico', cost: 450, price: 700 },
@@ -628,11 +761,11 @@
             { id: 'p3_rwd', name: 'Trazione posteriore', cost: 9000, price: 12000 },
             { id: 'p3_fwd', name: 'Trazione anteriore', cost: 9000, price: 12000 },
             { id: 'p3_cambio', name: 'Cambio manuale', cost: 7200, price: 10000 },
-            { id: 'p3_slick', name: 'Pneumatici slick', cost: 5400, price: 75000 },
-            { id: 'p3_semislick', name: 'Pneumatici semi-slick', cost: 3600, price: 50000 },
-            { id: 'p3_fuoristrada', name: 'Pneumatici fuoristrada', cost: 3600, price: 30000 },
+            { id: 'p3_slick', name: 'Pneumatici slick', cost: 5400, price: 7000 },
+            { id: 'p3_semislick', name: 'Pneumatici semi-slick', cost: 3600, price: 5000 },
+            { id: 'p3_fuoristrada', name: 'Pneumatici fuoristrada', cost: 3600, price: 5000 },
             { id: 'p3_drift', name: 'Kit drift', cost: 10800, price: 15800 },
-            { id: 'p3_freni_carbo', name: 'Freni carboceramici', cost: 13500, price: 80000 }
+            { id: 'p3_freni_carbo', name: 'Freni carboceramici', cost: 13500, price: 16500 }
         ];
 
         const DEFAULT_RANKS = [
@@ -644,15 +777,16 @@
         ];
 
         const DEFAULT_PIN = '9584';
-        const DEFAULT_WEBHOOK_URL = 'https://discord.com/api/webhooks/1586847036714520779/nBkEDuPilGnDs5R7dWMz_AaWrUDZvYutYgmu4xjCVGmkNknLAKlSpDrdSk5R65aN981t';
+        const DEFAULT_WEBHOOK_URL = 'https://discord.com/api/webhooks/1587157158179643422/qezGZpdOnAdBtUr3ZTdetnrjuO8s5kp7-9AFupsizSL0pEMtK9KZO6CMfNWtZrrskGoA';
 
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_directors_v11';
+        const STORAGE_KEY = 'officina_rp_manager_directors_v13';
 
         let appState = loadState();
         let quantities = {};
+        let mechQuantities = {};
         let isDirectorsUnlocked = false;
         let pendingTabAfterPin = null;
         let confirmCallback = null;
@@ -844,7 +978,7 @@
         }
 
         function switchTab(tabId) {
-            ['nuova-fattura', 'storico', 'impostazioni'].forEach(v => {
+            ['nuova-fattura', 'auto-meccanico', 'storico', 'impostazioni'].forEach(v => {
                 const sec = document.getElementById(`view-${v}`);
                 const btn = document.getElementById(`tab-btn-${v}`);
                 if (v === tabId) {
@@ -861,6 +995,10 @@
                 updateMechanicsDatalist();
                 renderAllParts();
                 recalculateAll();
+            } else if (tabId === 'auto-meccanico') {
+                updateMechanicsDatalist();
+                renderMechCarParts();
+                recalculateMechCar();
             } else if (tabId === 'storico') {
                 renderHistory();
             } else if (tabId === 'impostazioni') {
@@ -939,8 +1077,13 @@
         function populateRanksDropdown() {
             const sel = document.getElementById('inv-grado');
             const prev = sel.value;
-            sel.innerHTML = appState.ranks.map(r => `<option value="${r.id}">${esc(r.name)} (${r.percent}%)</option>`).join('');
-            if (prev && appState.ranks.some(r => r.id === prev)) sel.value = prev;
+            sel.innerHTML = '<option value="">-- Seleziona grado --</option>' +
+                appState.ranks.map(r => `<option value="${r.id}">${esc(r.name)} (${r.percent}%)</option>`).join('');
+            if (prev && appState.ranks.some(r => r.id === prev)) {
+                sel.value = prev;
+            } else {
+                sel.value = '';
+            }
         }
 
         function updateMechanicsDatalist() {
@@ -1082,7 +1225,7 @@
                 { name: '👨‍🔧 Meccanico', value: inv.mechanic, inline: true },
                 { name: '🏅 Grado', value: `${inv.rankName} (${inv.rankPercent}%)`, inline: true },
                 { name: '🚗 Targa / Cliente', value: inv.client || 'Non specificato', inline: true },
-                { name: '🛠️ Parte 1 - Manutenzione (85.000 $)', value: p1Txt, inline: false },
+                { name: '🛠️ Parte 1 - Manutenzione (40.000 $)', value: p1Txt, inline: false },
                 { name: `🎨 Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)})`, value: p2Txt, inline: false },
                 { name: `⚡ Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)})`, value: p3Txt, inline: false },
                 { name: '📄 Fattura da Emettere (1+3)', value: `**${fmt(inv.fatturaDaEmettere)}**`, inline: true },
@@ -1137,6 +1280,18 @@
                 document.getElementById('inv-meccanico').focus();
                 return;
             }
+            const rankId = document.getElementById('inv-grado').value;
+            if (!rankId) {
+                showToast('Seleziona il tuo grado prima di inviare la fattura.', 'error');
+                document.getElementById('inv-grado').focus();
+                return;
+            }
+            const p2Raw = document.getElementById('p2-totale-input').value.trim();
+            if (p2Raw === '' || isNaN(parseFloat(p2Raw)) || parseFloat(p2Raw) < 0) {
+                showToast('Inserisci il Totale Ordini Cliente ($) (anche 0 se non presenti).', 'error');
+                document.getElementById('p2-totale-input').focus();
+                return;
+            }
             const inv = buildInvoiceObject();
             if (inv.totaleIncassato <= 0 && inv.costoTotale <= 0) {
                 showToast('Inserisci almeno un servizio o componente.', 'warning');
@@ -1185,7 +1340,7 @@
                 `**Meccanico:** ${inv.mechanic} (${inv.rankName} - ${inv.rankPercent}%)`,
                 inv.client ? `**Targa / Cliente:** ${inv.client}` : null,
                 inv.note ? `**Note:** ${inv.note}` : null,
-                `\n**Parte 1 - Manutenzione (85.000 $):**\n${p1Txt}`,
+                `\n**Parte 1 - Manutenzione (40.000 $):**\n${p1Txt}`,
                 `**Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)}):**\n${p2Txt}`,
                 `**Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)}):**\n${p3Txt}`,
                 `\n**Fattura da emettere (1+3):** ${fmt(inv.fatturaDaEmettere)}`,
@@ -1452,6 +1607,180 @@
             saveState();
             renderSettings();
             showToast('Grado eliminato.', 'info');
+        }
+
+        // ========================================================
+        // AUTO MECCANICO (SOLO COSTO AZIENDALE PEZZI)
+        // ========================================================
+        function renderMechItemCard(item) {
+            const qty = mechQuantities[item.id] || 0;
+            const activeClass = qty > 0 ? 'border-emerald-500/70 bg-emerald-500/5' : 'border-zinc-800 bg-zinc-950';
+            return `
+                <div id="mech-card-${item.id}" class="flex items-center justify-between gap-2 p-3 rounded-xl border transition ${activeClass}">
+                    <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-semibold text-white truncate">${esc(item.name)}</div>
+                        <div class="text-[11px] text-zinc-400">
+                            <span>Costo azienda: <strong class="text-emerald-400">${fmt(item.cost)}</strong></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="changeMechQty('${item.id}', -1)"
+                            class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm flex items-center justify-center transition cursor-pointer">-</button>
+                        <input type="number" min="0" value="${qty}" id="mech-qty-${item.id}"
+                            oninput="setMechQty('${item.id}', this.value)"
+                            class="w-11 h-7 rounded-lg bg-zinc-900 border border-zinc-700 text-white text-xs font-bold text-center focus:outline-none focus:border-emerald-500">
+                        <button type="button" onclick="changeMechQty('${item.id}', 1)"
+                            class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-400 font-bold text-sm flex items-center justify-center transition cursor-pointer">+</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMechCarParts() {
+            document.getElementById('mech-p1-grid').innerHTML = PART1_ITEMS.map(renderMechItemCard).join('');
+            document.getElementById('mech-p2-grid').innerHTML = PART2_ITEMS.map(renderMechItemCard).join('');
+            document.getElementById('mech-p3-grid').innerHTML = appState.part3Items.map(renderMechItemCard).join('');
+        }
+
+        function changeMechQty(id, delta) {
+            const next = Math.max(0, (mechQuantities[id] || 0) + delta);
+            mechQuantities[id] = next;
+            const input = document.getElementById(`mech-qty-${id}`);
+            if (input) input.value = next;
+            updateMechCardHighlight(id, next);
+            recalculateMechCar();
+        }
+
+        function setMechQty(id, val) {
+            const next = Math.max(0, parseInt(val) || 0);
+            mechQuantities[id] = next;
+            updateMechCardHighlight(id, next);
+            recalculateMechCar();
+        }
+
+        function updateMechCardHighlight(id, qty) {
+            const card = document.getElementById(`mech-card-${id}`);
+            if (!card) return;
+            if (qty > 0) {
+                card.classList.remove('border-zinc-800', 'bg-zinc-950');
+                card.classList.add('border-emerald-500/70', 'bg-emerald-500/5');
+            } else {
+                card.classList.add('border-zinc-800', 'bg-zinc-950');
+                card.classList.remove('border-emerald-500/70', 'bg-emerald-500/5');
+            }
+        }
+
+        function computeMechCarTotals() {
+            let p1 = 0, p2 = 0, p3 = 0;
+            const used = [];
+            PART1_ITEMS.forEach(item => {
+                const q = mechQuantities[item.id] || 0;
+                if (q > 0) { p1 += q * item.cost; used.push({ cat: 'Manutenzione', name: item.name, qty: q, cost: q * item.cost }); }
+            });
+            PART2_ITEMS.forEach(item => {
+                const q = mechQuantities[item.id] || 0;
+                if (q > 0) { p2 += q * item.cost; used.push({ cat: 'Estetica', name: item.name, qty: q, cost: q * item.cost }); }
+            });
+            appState.part3Items.forEach(item => {
+                const q = mechQuantities[item.id] || 0;
+                if (q > 0) { p3 += q * item.cost; used.push({ cat: 'Extra', name: item.name, qty: q, cost: q * item.cost }); }
+            });
+            return { p1, p2, p3, total: p1 + p2 + p3, used };
+        }
+
+        function recalculateMechCar() {
+            const t = computeMechCarTotals();
+            document.getElementById('mech-sum-p1').textContent = fmt(t.p1);
+            document.getElementById('mech-sum-p2').textContent = fmt(t.p2);
+            document.getElementById('mech-sum-p3').textContent = fmt(t.p3);
+            document.getElementById('mech-sum-totale').textContent = fmt(t.total);
+        }
+
+        function resetMechCarForm() {
+            document.getElementById('mech-car-targa').value = '';
+            document.getElementById('mech-car-note').value = '';
+            mechQuantities = {};
+            renderMechCarParts();
+            recalculateMechCar();
+        }
+
+        async function sendMechCarToDiscord() {
+            const mechanic = document.getElementById('mech-car-nome').value.trim();
+            if (!mechanic) {
+                showToast('Inserisci il nome del meccanico.', 'error');
+                document.getElementById('mech-car-nome').focus();
+                return;
+            }
+            const t = computeMechCarTotals();
+            if (t.total <= 0) {
+                showToast('Seleziona almeno un pezzo usato.', 'warning');
+                return;
+            }
+            const targa = document.getElementById('mech-car-targa').value.trim();
+            const note = document.getElementById('mech-car-note').value.trim();
+            const listTxt = t.used.map(i => `• ${i.qty}x ${i.name} (${fmt(i.cost)})`).join('\n');
+
+            const fields = [
+                { name: '👨‍🔧 Meccanico', value: mechanic, inline: true },
+                { name: '🚗 Targa / Auto', value: targa || 'Non specificata', inline: true },
+                { name: '💵 Totale da Pagare (Costo Pezzi)', value: `**${fmt(t.total)}**`, inline: true },
+                { name: '📦 Pezzi Utilizzati', value: listTxt, inline: false }
+            ];
+            if (note) fields.push({ name: '📝 Note', value: note, inline: false });
+
+            const btn = document.getElementById('btn-mech-send');
+            const oldTxt = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Invio in corso...';
+
+            const ok = await sendDiscordWebhook({
+                username: 'Officina RP Manager',
+                embeds: [{
+                    title: '🔧 Auto Personale Meccanico (Prezzo di Costo)',
+                    color: 1096065,
+                    fields,
+                    footer: { text: 'Officina RP Manager • Auto Meccanico' },
+                    timestamp: new Date().toISOString()
+                }]
+            }, true);
+
+            btn.disabled = false;
+            btn.textContent = oldTxt;
+            if (ok) resetMechCarForm();
+        }
+
+        function copyMechCarForDiscord() {
+            const mechanic = document.getElementById('mech-car-nome').value.trim() || 'Meccanico';
+            const t = computeMechCarTotals();
+            if (t.total <= 0) {
+                showToast('Seleziona almeno un pezzo prima di copiare.', 'warning');
+                return;
+            }
+            const targa = document.getElementById('mech-car-targa').value.trim();
+            const note = document.getElementById('mech-car-note').value.trim();
+            const listTxt = t.used.map(i => `  - ${i.qty}x ${i.name} (${fmt(i.cost)})`).join('\n');
+            const md = [
+                `## 🔧 Auto Personale Meccanico (Prezzo di Costo)`,
+                `**Meccanico:** ${mechanic}`,
+                targa ? `**Targa / Auto:** ${targa}` : null,
+                note ? `**Note:** ${note}` : null,
+                `\n**Pezzi utilizzati:**\n${listTxt}`,
+                `\n**Totale da Pagare (Costo Pezzi):** ${fmt(t.total)}`
+            ].filter(Boolean).join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = md;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Riepilogo Auto Meccanico copiato!', 'success');
+            } catch (e) {
+                showToast('Errore nella copia.', 'error');
+            }
+            document.body.removeChild(ta);
         }
 
         // ========================================================
