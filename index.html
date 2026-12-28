@@ -614,13 +614,13 @@
 
         const DEFAULT_PART3_ITEMS = [
             { id: 'p3_assetto', name: 'Kit assetto', cost: 4500, price: 8000 },
-            { id: 'p3_nitro_kit', name: 'Kit installazione nitro (illegale)', cost: 9000, price: 50000 },
-            { id: 'p3_nitro_bombola', name: 'Bombola nitro (illegale)', cost: 4500, price: 25000 },
+            { id: 'p3_nitro_kit', name: 'Kit installazione nitro (illegale)', cost: 9000, price: 150000 },
+            { id: 'p3_nitro_bombola', name: 'Bombola nitro (illegale)', cost: 4500, price: 50000 },
             { id: 'p3_turbo', name: 'Turbocompressore', cost: 22500, price: 28500 },
-            { id: 'p3_i4', name: 'Motore i4', cost: 25000, price: 30000 },
-            { id: 'p3_v6', name: 'Motore v6', cost: 50000, price: 70000 },
-            { id: 'p3_v8', name: 'Motore v8', cost: 90000, price: 130000 },
-            { id: 'p3_v12', name: 'Motore v12', cost: 150000, price: 200000 },
+            { id: 'p3_i4', name: 'Motore i4', cost: 25000, price: 75000 },
+            { id: 'p3_v6', name: 'Motore v6', cost: 50000, price: 125000 },
+            { id: 'p3_v8', name: 'Motore v8', cost: 90000, price: 225000 },
+            { id: 'p3_v12', name: 'Motore v12', cost: 150000, price: 350000 },
             { id: 'p3_elettrico', name: 'Motore elettrico', cost: 27000, price: 40000 },
             { id: 'p3_batteria', name: 'Batteria elettrica', cost: 18000, price: 25000 },
             { id: 'p3_refrigerante', name: 'Refrigerante elettrico', cost: 450, price: 700 },
@@ -628,11 +628,11 @@
             { id: 'p3_rwd', name: 'Trazione posteriore', cost: 9000, price: 12000 },
             { id: 'p3_fwd', name: 'Trazione anteriore', cost: 9000, price: 12000 },
             { id: 'p3_cambio', name: 'Cambio manuale', cost: 7200, price: 10000 },
-            { id: 'p3_slick', name: 'Pneumatici slick', cost: 5400, price: 7000 },
-            { id: 'p3_semislick', name: 'Pneumatici semi-slick', cost: 3600, price: 5000 },
-            { id: 'p3_fuoristrada', name: 'Pneumatici fuoristrada', cost: 3600, price: 5000 },
+            { id: 'p3_slick', name: 'Pneumatici slick', cost: 5400, price: 75000 },
+            { id: 'p3_semislick', name: 'Pneumatici semi-slick', cost: 3600, price: 50000 },
+            { id: 'p3_fuoristrada', name: 'Pneumatici fuoristrada', cost: 3600, price: 30000 },
             { id: 'p3_drift', name: 'Kit drift', cost: 10800, price: 15800 },
-            { id: 'p3_freni_carbo', name: 'Freni carboceramici', cost: 13500, price: 16500 }
+            { id: 'p3_freni_carbo', name: 'Freni carboceramici', cost: 13500, price: 80000 }
         ];
 
         const DEFAULT_RANKS = [
@@ -649,7 +649,7 @@
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_directors_v7';
+        const STORAGE_KEY = 'officina_rp_manager_directors_v8';
 
         let appState = loadState();
         let quantities = {};
