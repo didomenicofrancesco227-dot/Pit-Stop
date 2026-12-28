@@ -78,40 +78,6 @@
         </div>
     </div>
 
-    <!-- PIN Modal (Area Direttori) -->
-    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-zinc-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-lg font-bold text-white">Area Riservata Direttori</h3>
-                    <p class="text-xs text-zinc-400">Inserisci il PIN per accedere</p>
-                </div>
-            </div>
-            <form onsubmit="submitPin(event)" class="space-y-4">
-                <div>
-                    <input type="password" id="pin-input" placeholder="Inserisci PIN" autocomplete="off"
-                        class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-center text-lg font-bold tracking-widest focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition">
-                    <p id="pin-error" class="hidden text-rose-400 text-xs mt-2 text-center font-medium">PIN errato. Riprova.</p>
-                </div>
-                <div class="flex gap-2.5">
-                    <button type="button" onclick="closePinModal()"
-                        class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium transition cursor-pointer">
-                        Annulla
-                    </button>
-                    <button type="submit"
-                        class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer">
-                        Sblocca
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- Header -->
     <header class="bg-zinc-900/95 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -147,19 +113,6 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085"/>
                         </svg>
                         <span>Auto Meccanico</span>
-                    </button>
-                    <button onclick="requestTab('storico')" id="tab-btn-storico" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap cursor-pointer">
-                        <svg id="lock-icon-storico" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
-                        </svg>
-                        <span>Storico</span>
-                        <span id="badge-count-fatture" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-zinc-950">0</span>
-                    </button>
-                    <button onclick="requestTab('impostazioni')" id="tab-btn-impostazioni" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap cursor-pointer">
-                        <svg id="lock-icon-impostazioni" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
-                        </svg>
-                        <span>Impostazioni (Direttori)</span>
                     </button>
                 </nav>
             </div>
@@ -525,196 +478,10 @@
             </div>
         </section>
 
-        <!-- ======================================================== -->
-        <!-- SCHEDA 2: STORICO (PROTETTA DA PIN DIRETTORI)            -->
-        <!-- ======================================================== -->
-        <section id="view-storico" class="hidden fade-in space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
-                <div class="text-xs sm:text-sm text-amber-200 font-medium">
-                    Modalità Direttori attiva: stai visualizzando lo storico completo delle fatture e degli stipendi.
-                </div>
-                <button type="button" onclick="lockDirectorsArea()"
-                    class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold transition cursor-pointer shrink-0">
-                    Blocca Area Direttori
-                </button>
-            </div>
-
-            <!-- KPI -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
-                    <div class="text-xs font-medium text-zinc-400 mb-1">Totale Incassato (1+2+3)</div>
-                    <div id="kpi-incassato" class="text-2xl font-extrabold text-white">0 $</div>
-                </div>
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
-                    <div class="text-xs font-medium text-zinc-400 mb-1">Fatture Emesse (1+3)</div>
-                    <div id="kpi-emesse" class="text-2xl font-extrabold text-amber-400">0 $</div>
-                </div>
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
-                    <div class="text-xs font-medium text-zinc-400 mb-1">Guadagno Netto Azienda</div>
-                    <div id="kpi-netto" class="text-2xl font-extrabold text-sky-400">0 $</div>
-                </div>
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
-                    <div class="text-xs font-medium text-zinc-400 mb-1">Totale Stipendi Maturati</div>
-                    <div id="kpi-stipendi" class="text-2xl font-extrabold text-emerald-400">0 $</div>
-                </div>
-            </div>
-
-            <!-- Riepilogo per Meccanico -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                <h2 class="text-base font-bold text-white mb-1">Totale Stipendi per Meccanico</h2>
-                <p class="text-xs text-zinc-400 mb-4">Somma complessiva da pagare a ciascun meccanico.</p>
-                <div id="employee-summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-            </div>
-
-            <!-- Tabella Cronologia -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-                    <h2 class="text-base font-bold text-white">Cronologia Fatture</h2>
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <input type="text" id="filter-search" oninput="renderHistory()" placeholder="Cerca meccanico o targa..."
-                            class="px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-xs focus:outline-none focus:border-amber-500 w-48 sm:w-56">
-                        <button type="button" onclick="confirmClearAllInvoices()"
-                            class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition cursor-pointer">
-                            Azzera storico
-                        </button>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto rounded-xl border border-zinc-800">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-zinc-950 text-zinc-400 uppercase tracking-wider text-[11px]">
-                            <tr>
-                                <th class="px-4 py-3">Data</th>
-                                <th class="px-4 py-3">Meccanico / Grado</th>
-                                <th class="px-4 py-3">Targa / Cliente</th>
-                                <th class="px-4 py-3 text-right">Fattura (1+3)</th>
-                                <th class="px-4 py-3 text-right">Incassato (1+2+3)</th>
-                                <th class="px-4 py-3 text-right">Guadagno</th>
-                                <th class="px-4 py-3 text-right">Stipendio</th>
-                                <th class="px-4 py-3 text-center">Azioni</th>
-                            </tr>
-                        </thead>
-                        <tbody id="history-table-body" class="divide-y divide-zinc-800"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ======================================================== -->
-        <!-- SCHEDA 3: IMPOSTAZIONI DIRETTORI (PROTETTA DA PIN)       -->
-        <!-- ======================================================== -->
-        <section id="view-impostazioni" class="hidden fade-in space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
-                <div class="text-xs sm:text-sm text-amber-200 font-medium">
-                    Pannello Direttori sbloccato: puoi gestire PIN, Discord Webhook, gradi e prezzi delle modifiche extra.
-                </div>
-                <button type="button" onclick="lockDirectorsArea()"
-                    class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold transition cursor-pointer shrink-0">
-                    Blocca Area Direttori
-                </button>
-            </div>
-
-            <!-- Grid Sicurezza PIN & Discord Webhook -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Change PIN -->
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                    <h2 class="text-base font-bold text-white mb-1">PIN Area Direttori</h2>
-                    <p class="text-xs text-zinc-400 mb-4">Cambia il codice richiesto per aprire Storico e Impostazioni.</p>
-                    <form onsubmit="changeDirectorPin(event)" class="flex flex-col sm:flex-row gap-2.5">
-                        <input type="text" id="setting-new-pin" required minlength="3" placeholder="Nuovo PIN (es. 9584)"
-                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
-                        <button type="submit"
-                            class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer shrink-0">
-                            Aggiorna PIN
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Discord Webhook -->
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <h2 class="text-base font-bold text-white">Discord Webhook</h2>
-                        <span id="webhook-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">
-                            Non configurato
-                        </span>
-                    </div>
-                    <p class="text-xs text-zinc-400 mb-4">Incolla l'URL del webhook del canale Discord per ricevere le fatture in automatico.</p>
-                    <div class="flex flex-col gap-2.5">
-                        <input type="url" id="setting-webhook-url" placeholder="https://discord.com/api/webhooks/..."
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="saveWebhookUrl()"
-                                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer">
-                                Salva URL
-                            </button>
-                            <button type="button" onclick="sendTestWebhook()"
-                                class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-sm font-semibold transition cursor-pointer">
-                                Invia messaggio di test
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Gestione Gradi & Percentuali -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                <h2 class="text-base font-bold text-white mb-1">Gradi & Percentuali Stipendio</h2>
-                <p class="text-xs text-zinc-400 mb-4">La percentuale viene applicata sul <strong>Guadagno Netto Azienda</strong>.</p>
-                <form onsubmit="addRank(event)" class="flex flex-col sm:flex-row gap-2 mb-5">
-                    <input type="text" id="new-rank-name" required placeholder="Nome grado (es. Vice Direttore)"
-                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
-                    <div class="flex gap-2">
-                        <input type="number" id="new-rank-pct" required min="0" max="100" step="1" placeholder="%"
-                            class="w-24 px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-500">
-                        <button type="submit"
-                            class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-sm font-bold transition cursor-pointer shrink-0">
-                            Aggiungi
-                        </button>
-                    </div>
-                </form>
-                <div id="ranks-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-            </div>
-
-            <!-- Editor Prezzi Modifiche Extra (20 componenti) -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-                    <div>
-                        <h2 class="text-base font-bold text-white">Listino Prezzi "Modifiche Extra" (Parte 3)</h2>
-                        <p class="text-xs text-zinc-400 mt-0.5">Modifica il Costo Azienda e il Prezzo Cliente di tutti i 20 componenti extra.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="confirmResetExtraPrices()"
-                            class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition cursor-pointer">
-                            Ripristina Prezzi Default
-                        </button>
-                        <button type="button" onclick="saveExtraPrices()"
-                            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-xs font-bold transition cursor-pointer">
-                            Salva Prezzi Extra
-                        </button>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto rounded-xl border border-zinc-800">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-zinc-950 text-zinc-400 uppercase tracking-wider text-[11px]">
-                            <tr>
-                                <th class="px-4 py-3">Componente Extra</th>
-                                <th class="px-4 py-3 text-right">Costo Azienda ($)</th>
-                                <th class="px-4 py-3 text-right">Prezzo Cliente ($)</th>
-                                <th class="px-4 py-3 text-right">Margine Unitario</th>
-                            </tr>
-                        </thead>
-                        <tbody id="extra-prices-editor-body" class="divide-y divide-zinc-800"></tbody>
-                    </table>
-                </div>
-            </div>
-
-        </section>
-
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • v7 • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v16 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -778,11 +545,12 @@
 
         const DEFAULT_PIN = '9584';
         const DEFAULT_WEBHOOK_URL = 'https://discord.com/api/webhooks/1587157158179643422/qezGZpdOnAdBtUr3ZTdetnrjuO8s5kp7-9AFupsizSL0pEMtK9KZO6CMfNWtZrrskGoA';
+        const SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby7bFo_j95i1FxvnfbmMY4KMGNLwKxgL4PcK0r5umWvqje9uFZ-STKECqY17jLr1FbZMQ/exec'; // Incolla qui l'URL Web App di Google Apps Script
 
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_directors_v13';
+        const STORAGE_KEY = 'officina_rp_manager_v16';
 
         let appState = loadState();
         let quantities = {};
@@ -889,96 +657,27 @@
         });
 
         function updateBadges() {
-            const b = document.getElementById('badge-count-fatture');
-            if (appState.invoices.length > 0 && isDirectorsUnlocked) {
-                b.textContent = appState.invoices.length;
-                b.classList.remove('hidden');
-            } else {
-                b.classList.add('hidden');
-            }
-
             const hb = document.getElementById('discord-header-badge');
-            const wp = document.getElementById('webhook-pill');
+            if (!hb) return;
             const active = appState.webhookUrl && appState.webhookUrl.trim().startsWith('https://');
             if (active) {
                 hb.className = 'text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
                 hb.textContent = 'Discord Attivo';
-                if (wp) {
-                    wp.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
-                    wp.textContent = 'Configurato';
-                }
             } else {
                 hb.className = 'text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700';
                 hb.textContent = 'Discord Offline';
-                if (wp) {
-                    wp.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400';
-                    wp.textContent = 'Non configurato';
-                }
             }
         }
 
         // ========================================================
-        // PROTEZIONE PIN DIRETTORI & NAVIGAZIONE
+        // NAVIGAZIONE
         // ========================================================
         function requestTab(tabId) {
-            if ((tabId === 'storico' || tabId === 'impostazioni') && !isDirectorsUnlocked) {
-                pendingTabAfterPin = tabId;
-                openPinModal();
-                return;
-            }
             switchTab(tabId);
         }
 
-        function openPinModal() {
-            document.getElementById('pin-input').value = '';
-            document.getElementById('pin-error').classList.add('hidden');
-            const m = document.getElementById('pin-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-            setTimeout(() => document.getElementById('pin-input').focus(), 50);
-        }
-
-        function closePinModal() {
-            const m = document.getElementById('pin-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-            pendingTabAfterPin = null;
-        }
-
-        function submitPin(e) {
-            e.preventDefault();
-            const val = document.getElementById('pin-input').value;
-            if (val === appState.directorsPin) {
-                isDirectorsUnlocked = true;
-                const target = pendingTabAfterPin || 'storico';
-                closePinModal();
-                updateLockIcons();
-                updateBadges();
-                showToast('Area Direttori sbloccata!', 'success');
-                switchTab(target);
-            } else {
-                document.getElementById('pin-error').classList.remove('hidden');
-                document.getElementById('pin-input').select();
-            }
-        }
-
-        function lockDirectorsArea() {
-            isDirectorsUnlocked = false;
-            updateLockIcons();
-            updateBadges();
-            switchTab('nuova-fattura');
-            showToast('Area Direttori bloccata.', 'info');
-        }
-
-        function updateLockIcons() {
-            const lockedSvg = `<path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>`;
-            const unlockedSvg = `<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>`;
-            document.getElementById('lock-icon-storico').innerHTML = isDirectorsUnlocked ? unlockedSvg : lockedSvg;
-            document.getElementById('lock-icon-impostazioni').innerHTML = isDirectorsUnlocked ? unlockedSvg : lockedSvg;
-        }
-
         function switchTab(tabId) {
-            ['nuova-fattura', 'auto-meccanico', 'storico', 'impostazioni'].forEach(v => {
+            ['nuova-fattura', 'auto-meccanico'].forEach(v => {
                 const sec = document.getElementById(`view-${v}`);
                 const btn = document.getElementById(`tab-btn-${v}`);
                 if (v === tabId) {
@@ -999,10 +698,6 @@
                 updateMechanicsDatalist();
                 renderMechCarParts();
                 recalculateMechCar();
-            } else if (tabId === 'storico') {
-                renderHistory();
-            } else if (tabId === 'impostazioni') {
-                renderSettings();
             }
         }
 
@@ -1242,7 +937,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager v7' },
+                    footer: { text: 'Officina RP Manager v16' },
                     timestamp: inv.date
                 }]
             };
@@ -1269,6 +964,23 @@
                 return true;
             } catch (err) {
                 showToast(`Errore invio Discord: ${err.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function sendToGoogleSheets(payload) {
+            const url = (SHEETS_WEBHOOK_URL || '').trim();
+            if (!url) return false;
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            } catch (err) {
+                console.warn('Errore invio Google Sheets:', err);
                 return false;
             }
         }
@@ -1305,6 +1017,7 @@
 
             appState.invoices.unshift(inv);
             saveState();
+            sendToGoogleSheets({ tipo: 'fattura', ...inv });
             updateMechanicsDatalist();
 
             if (appState.webhookUrl && appState.webhookUrl.trim()) {
@@ -1733,6 +1446,7 @@
             btn.disabled = true;
             btn.textContent = 'Invio in corso...';
 
+            sendToGoogleSheets({ tipo: 'auto_meccanico', date: new Date().toISOString(), mechanic, car: targa, total: t.total, note });
             const ok = await sendDiscordWebhook({
                 username: 'Officina RP Manager',
                 embeds: [{
@@ -1787,7 +1501,6 @@
         // INIT
         // ========================================================
         window.addEventListener('DOMContentLoaded', () => {
-            updateLockIcons();
             updateBadges();
             renderAllParts();
             switchTab('nuova-fattura');
