@@ -546,7 +546,7 @@
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • v27 • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v28 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -621,7 +621,7 @@
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_v27';
+        const STORAGE_KEY = 'officina_rp_manager_v28';
 
         let appState = loadState();
         let quantities = {};
@@ -1141,7 +1141,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager v27' },
+                    footer: { text: 'Officina RP Manager v28' },
                     timestamp: inv.date
                 }]
             };
@@ -1184,8 +1184,10 @@
                 showToast('Impossibile determinare il grado automatico: verifica il meccanico selezionato.', 'error');
                 return;
             }
-            if (part2Origin === null) {
-                showToast('Seleziona nella Parte 2 se l\'ordine è stato fatto da un dipendente o dal cliente stesso.', 'error');
+            const hasTagliando = document.getElementById('toggle-tagliando').checked;
+            const hasPart3 = part3Choice === 'yes';
+            if (part2Origin === null && !hasTagliando && !hasPart3) {
+                showToast('Seleziona nella Parte 2 se l\'ordine è stato fatto da un dipendente o dal cliente, oppure compila Parte 1 o Parte 3.', 'error');
                 document.getElementById('p2-origin-gate').scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
