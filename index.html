@@ -98,7 +98,7 @@
                     <input type="checkbox" id="chk-importo-giusto" onchange="updatePresendOkBtn()"
                         class="mt-0.5 w-4 h-4 accent-amber-500 cursor-pointer shrink-0">
                     <span class="text-xs sm:text-sm text-zinc-200 leading-snug">
-                        Confermo di aver inserito <strong>l'importo cliente giusto</strong> (Totale complessivo: <strong id="presend-totale-val" class="text-amber-400">0 $</strong>).
+                        Confermo di aver inserito <strong>l'importo cliente giusto (Parte 2)</strong> (<strong id="presend-totale-val" class="text-amber-400">0 $</strong>).
                     </span>
                 </label>
 
@@ -216,7 +216,7 @@
                         <div class="p-5 sm:p-6 bg-zinc-800/40 border-b border-zinc-800">
                             <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-1.5">Parte 1</span>
                             <h2 class="text-base sm:text-lg font-bold text-white">Manutenzione / Tagliando</h2>
-                            <p class="text-xs text-zinc-400 mt-0.5">Il prezzo varia in base ai pezzi selezionati (il kit completo standard corrisponde a <strong class="text-amber-400">85.000 $</strong>).</p>
+                            <p class="text-xs text-zinc-400 mt-0.5">Il prezzo viene calcolato automaticamente: <strong>Costo azienda × 2,5</strong> (+150% di guadagno), inserito nella fattura da emettere.</p>
                         </div>
 
                         <div class="p-5 sm:p-6 space-y-5">
@@ -248,7 +248,7 @@
                                     <span class="text-amber-300 font-semibold">Sì, c'è tagliando / manutenzione</span>
                                     <div class="flex items-center gap-3">
                                         <button type="button" onclick="applyStandardTagliando()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 font-semibold transition cursor-pointer">
-                                            Preset Tagliando Completo (85.000 $)
+                                            Preset Tagliando Completo (×2,5)
                                         </button>
                                         <button type="button" onclick="resetPart1Choice()" class="text-zinc-300 hover:text-white underline cursor-pointer">
                                             Cambia scelta
@@ -640,7 +640,7 @@
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • v32 • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v34 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -649,14 +649,16 @@
         // ========================================================
         const TAGLIANDO_FIXED_PRICE = 85000;
 
+        const PART1_MULTIPLIER = 2.5; // Prezzo cliente = costo azienda × 2,5
+
         const PART1_ITEMS = [
-            { id: 'p1_olio', name: 'Olio motore', cost: 45, price: 250 },
-            { id: 'p1_pneumatici', name: 'Pneumatici di ricambio', cost: 2250, price: 9500 },
-            { id: 'p1_frizione', name: 'Frizione di ricambio', cost: 2700, price: 11500 },
-            { id: 'p1_filtro_aria', name: 'Filtro aria', cost: 270, price: 1150 },
-            { id: 'p1_candela', name: 'Candela di accensione', cost: 90, price: 400 },
-            { id: 'p1_pastiglie', name: 'Pastiglie freni', cost: 1350, price: 5750 },
-            { id: 'p1_sospensioni', name: 'Componenti sospensioni', cost: 2250, price: 9500 }
+            { id: 'p1_olio', name: 'Olio motore', cost: 45, price: Math.round(45 * PART1_MULTIPLIER) },
+            { id: 'p1_pneumatici', name: 'Pneumatici di ricambio', cost: 2250, price: Math.round(2250 * PART1_MULTIPLIER) },
+            { id: 'p1_frizione', name: 'Frizione di ricambio', cost: 2700, price: Math.round(2700 * PART1_MULTIPLIER) },
+            { id: 'p1_filtro_aria', name: 'Filtro aria', cost: 270, price: Math.round(270 * PART1_MULTIPLIER) },
+            { id: 'p1_candela', name: 'Candela di accensione', cost: 90, price: Math.round(90 * PART1_MULTIPLIER) },
+            { id: 'p1_pastiglie', name: 'Pastiglie freni', cost: 1350, price: Math.round(1350 * PART1_MULTIPLIER) },
+            { id: 'p1_sospensioni', name: 'Componenti sospensioni', cost: 2250, price: Math.round(2250 * PART1_MULTIPLIER) }
         ];
 
         const PART2_ITEMS = [
@@ -715,7 +717,7 @@
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_v32';
+        const STORAGE_KEY = 'officina_rp_manager_v34';
 
         let appState = loadState();
         let quantities = {};
@@ -1085,7 +1087,7 @@
             quantities['p1_pastiglie'] = 4;
             renderAllParts();
             recalculateAll();
-            showToast('Preset Tagliando Completo applicato (85.000 $).', 'info');
+            showToast('Preset Tagliando Completo applicato (costo × 2,5).', 'info');
         }
 
         function onDiscountChange(val) {
@@ -1163,9 +1165,11 @@
                 PART1_ITEMS.forEach(item => {
                     const q = quantities[item.id] || 0;
                     if (q > 0) {
-                        p1Ricavo += q * item.price;
-                        p1Costo += q * item.cost;
-                        p1Used.push({ name: item.name, qty: q, cost: item.cost * q, price: item.price * q });
+                        const itemCost = item.cost * q;
+                        const itemPrice = Math.round(itemCost * PART1_MULTIPLIER);
+                        p1Costo += itemCost;
+                        p1Ricavo += itemPrice;
+                        p1Used.push({ name: item.name, qty: q, cost: itemCost, price: itemPrice });
                     }
                 });
             }
@@ -1322,7 +1326,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager v32' },
+                    footer: { text: 'Officina RP Manager v34' },
                     timestamp: inv.date
                 }]
             };
@@ -1400,7 +1404,7 @@
         }
 
         function openPresendModal(inv) {
-            document.getElementById('presend-totale-val').textContent = fmt(inv.totaleIncassato);
+            document.getElementById('presend-totale-val').textContent = fmt(inv.p2Ricavo);
             const chkImporto = document.getElementById('chk-importo-giusto');
             const chkFattura = document.getElementById('chk-fattura-emessa');
             const fatturaRow = document.getElementById('presend-fattura-row');
