@@ -78,6 +78,52 @@
         </div>
     </div>
 
+    <!-- Pre-Send Verification Modal -->
+    <div id="presend-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-zinc-900 border border-amber-500/50 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Controllo prima dell'invio</h3>
+                    <p class="text-xs text-zinc-400">Conferma questi punti prima di salvare e inviare su Discord.</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 pt-1">
+                <label class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-amber-500/50 transition cursor-pointer">
+                    <input type="checkbox" id="chk-importo-giusto" onchange="updatePresendOkBtn()"
+                        class="mt-0.5 w-4 h-4 accent-amber-500 cursor-pointer shrink-0">
+                    <span class="text-xs sm:text-sm text-zinc-200 leading-snug">
+                        Confermo di aver inserito <strong>l'importo cliente giusto</strong> (Totale complessivo: <strong id="presend-totale-val" class="text-amber-400">0 $</strong>).
+                    </span>
+                </label>
+
+                <label id="presend-fattura-row" class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-amber-500/50 transition cursor-pointer">
+                    <input type="checkbox" id="chk-fattura-emessa" onchange="updatePresendOkBtn()"
+                        class="mt-0.5 w-4 h-4 accent-amber-500 cursor-pointer shrink-0">
+                    <span class="text-xs sm:text-sm text-zinc-200 leading-snug">
+                        Confermo di aver già <strong>emesso la fattura al cliente</strong> (<strong id="presend-fattura-val" class="text-amber-400">0 $</strong>).
+                    </span>
+                </label>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <button type="button" onclick="closePresendModal()"
+                    class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium transition cursor-pointer">
+                    Annulla
+                </button>
+                <button type="button" id="presend-confirm-btn" disabled onclick="confirmAndExecuteSaveSend()"
+                    class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-950 text-sm font-bold transition cursor-pointer">
+                    Conferma & Invia
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Header -->
     <header class="bg-zinc-900/95 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -165,38 +211,65 @@
                         </div>
                     </div>
 
-                    <!-- PARTE 1: MANUTENZIONE (Tagliando Completo) -->
+                    <!-- PARTE 1: MANUTENZIONE / TAGLIANDO (A PREZZO VARIABILE) -->
                     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
                         <div class="p-5 sm:p-6 bg-zinc-800/40 border-b border-zinc-800">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div>
-                                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-1.5">Parte 1</span>
-                                    <h2 class="text-base sm:text-lg font-bold text-white">Manutenzione (Tagliando Completo)</h2>
-                                    <p class="text-xs text-zinc-400 mt-0.5">Prezzo fisso fatturato al cliente: <strong class="text-amber-400">85.000 $</strong></p>
-                                </div>
-                                <label class="inline-flex items-center gap-3 cursor-pointer select-none bg-zinc-950 px-4 py-2.5 rounded-xl border border-zinc-700 hover:border-amber-500/50 transition shrink-0">
-                                    <input type="checkbox" id="toggle-tagliando" onchange="onToggleTagliando()" class="sr-only peer">
-                                    <div class="relative w-11 h-6 bg-zinc-700 rounded-full peer peer-checked:bg-amber-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
-                                    <span class="text-xs sm:text-sm font-semibold text-white">Tagliando completo (85.000 $)</span>
-                                </label>
-                            </div>
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-1.5">Parte 1</span>
+                            <h2 class="text-base sm:text-lg font-bold text-white">Manutenzione / Tagliando</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">Il prezzo varia in base ai pezzi selezionati (il kit completo standard corrisponde a <strong class="text-amber-400">85.000 $</strong>).</p>
                         </div>
 
-                        <div id="part1-content" class="hidden p-5 sm:p-6 space-y-4 fade-in">
-                            <p class="text-xs text-zinc-400">Seleziona le quantità dei componenti usati (costo aziendale):</p>
-                            <div id="part1-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-                            <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Ricavo Parte 1</span>
-                                    <span id="p1-ricavo" class="text-sm font-bold text-white">85.000 $</span>
+                        <div class="p-5 sm:p-6 space-y-5">
+                            <!-- Domanda preliminare prima di aprire il menu Parte 1 -->
+                            <div id="p1-choice-gate" class="bg-zinc-950 p-4 sm:p-5 rounded-xl border border-amber-500/40 space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                        <p class="text-sm font-bold text-white">C'è un tagliando / manutenzione?</p>
+                                        <p class="text-xs text-zinc-400">Seleziona se sono stati usati pezzi di manutenzione prima di aprire il listino.</p>
+                                    </div>
+                                    <span id="p1-choice-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 self-start sm:self-auto">
+                                        Da selezionare
+                                    </span>
                                 </div>
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Costo Azienda Pezzi</span>
-                                    <span id="p1-costo" class="text-sm font-bold text-rose-400">0 $</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <button type="button" id="btn-p1-yes" onclick="selectPart1Choice('yes')"
+                                        class="p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-amber-400 text-left transition cursor-pointer">
+                                        <div class="text-sm font-bold text-white">Sì, c'è tagliando / manutenzione</div>
+                                    </button>
+                                    <button type="button" id="btn-p1-no" onclick="selectPart1Choice('no')"
+                                        class="p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-emerald-400 text-left transition cursor-pointer">
+                                        <div class="text-sm font-bold text-white">No, nessuna manutenzione</div>
+                                    </button>
                                 </div>
-                                <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
-                                    <span class="text-zinc-400 block">Guadagno Netto Parte 1</span>
-                                    <span id="p1-netto" class="text-sm font-bold text-emerald-400">85.000 $</span>
+                            </div>
+
+                            <div id="part1-content" class="hidden space-y-4 fade-in">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-500/10 border border-amber-500/30 rounded-xl px-3.5 py-2.5">
+                                    <span class="text-amber-300 font-semibold">Sì, c'è tagliando / manutenzione</span>
+                                    <div class="flex items-center gap-3">
+                                        <button type="button" onclick="applyStandardTagliando()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 font-semibold transition cursor-pointer">
+                                            Preset Tagliando Completo (85.000 $)
+                                        </button>
+                                        <button type="button" onclick="resetPart1Choice()" class="text-zinc-300 hover:text-white underline cursor-pointer">
+                                            Cambia scelta
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-zinc-400">Seleziona le quantità dei componenti usati (costo aziendale e prezzo cliente unitario):</p>
+                                <div id="part1-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                                <div class="mt-4 pt-4 border-t border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Totale Cliente Parte 1</span>
+                                        <span id="p1-ricavo" class="text-sm font-bold text-amber-400">0 $</span>
+                                    </div>
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Costo Azienda Pezzi</span>
+                                        <span id="p1-costo" class="text-sm font-bold text-rose-400">0 $</span>
+                                    </div>
+                                    <div class="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+                                        <span class="text-zinc-400 block">Guadagno Netto Parte 1</span>
+                                        <span id="p1-netto" class="text-sm font-bold text-emerald-400">0 $</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -345,6 +418,27 @@
                             </span>
                         </div>
 
+                        <!-- Sconto (Massimo 10%) -->
+                        <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="discount-input" class="text-xs font-bold uppercase tracking-wider text-sky-400">Sconto Cliente (max 10%)</label>
+                                <span id="discount-badge" class="text-xs font-bold text-sky-300">0%</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="range" id="discount-range" min="0" max="10" step="1" value="0" oninput="onDiscountChange(this.value)"
+                                    class="flex-1 accent-sky-500 cursor-pointer">
+                                <div class="flex items-center bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 shrink-0">
+                                    <input type="number" id="discount-input" min="0" max="10" step="0.5" value="0" oninput="onDiscountChange(this.value)"
+                                        class="w-10 bg-transparent text-white font-bold text-xs text-right focus:outline-none">
+                                    <span class="text-zinc-400 text-xs ml-1">%</span>
+                                </div>
+                            </div>
+                            <div id="discount-amount-row" class="hidden flex justify-between text-[11px] text-sky-300/90 pt-1 border-t border-zinc-800">
+                                <span>Importo scontato:</span>
+                                <span id="sum-sconto-importo" class="font-bold">-0 $</span>
+                            </div>
+                        </div>
+
                         <!-- Fattura da emettere (Evidenziato) -->
                         <div class="p-4 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-600/15 border-2 border-amber-500/70">
                             <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">
@@ -354,7 +448,7 @@
                                 0 $
                             </div>
                             <p class="text-[11px] text-amber-200/80 mt-1.5 leading-snug">
-                                Tagliando (85.000 $ se spuntato) + Modifiche Extra + Ordini Cliente (solo se dipendente; se dal cliente è già pagato).
+                                Manutenzione (pezzi usati) + Modifiche Extra + Ordini Cliente (solo se dipendente; se dal cliente è già pagato), al netto dello sconto.
                             </p>
                         </div>
 
@@ -546,7 +640,7 @@
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • v30 • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v32 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -556,13 +650,13 @@
         const TAGLIANDO_FIXED_PRICE = 85000;
 
         const PART1_ITEMS = [
-            { id: 'p1_olio', name: 'Olio motore', cost: 45 },
-            { id: 'p1_pneumatici', name: 'Pneumatici di ricambio', cost: 2250 },
-            { id: 'p1_frizione', name: 'Frizione di ricambio', cost: 2700 },
-            { id: 'p1_filtro_aria', name: 'Filtro aria', cost: 270 },
-            { id: 'p1_candela', name: 'Candela di accensione', cost: 90 },
-            { id: 'p1_pastiglie', name: 'Pastiglie freni', cost: 1350 },
-            { id: 'p1_sospensioni', name: 'Componenti sospensioni', cost: 2250 }
+            { id: 'p1_olio', name: 'Olio motore', cost: 45, price: 250 },
+            { id: 'p1_pneumatici', name: 'Pneumatici di ricambio', cost: 2250, price: 9500 },
+            { id: 'p1_frizione', name: 'Frizione di ricambio', cost: 2700, price: 11500 },
+            { id: 'p1_filtro_aria', name: 'Filtro aria', cost: 270, price: 1150 },
+            { id: 'p1_candela', name: 'Candela di accensione', cost: 90, price: 400 },
+            { id: 'p1_pastiglie', name: 'Pastiglie freni', cost: 1350, price: 5750 },
+            { id: 'p1_sospensioni', name: 'Componenti sospensioni', cost: 2250, price: 9500 }
         ];
 
         const PART2_ITEMS = [
@@ -621,12 +715,14 @@
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_v30';
+        const STORAGE_KEY = 'officina_rp_manager_v32';
 
         let appState = loadState();
         let quantities = {};
+        let part1Choice = null; // 'yes' | 'no' | null
         let part2Origin = null; // 'employee' | 'client' | null
         let part3Choice = null; // 'yes' | 'no' | null
+        let discountPercent = 0;
         let mechQuantities = {};
         let isDirectorsUnlocked = false;
         let pendingTabAfterPin = null;
@@ -804,7 +900,7 @@
         }
 
         function renderAllParts() {
-            document.getElementById('part1-items-grid').innerHTML = PART1_ITEMS.map(i => renderItemCard(i, false)).join('');
+            document.getElementById('part1-items-grid').innerHTML = PART1_ITEMS.map(i => renderItemCard(i, true)).join('');
             document.getElementById('part2-items-grid').innerHTML = PART2_ITEMS.map(i => renderItemCard(i, false)).join('');
             document.getElementById('part3-items-grid').innerHTML = appState.part3Items.map(i => renderItemCard(i, true)).join('');
         }
@@ -934,9 +1030,78 @@
             recalculateAll();
         }
 
-        function onToggleTagliando() {
-            const checked = document.getElementById('toggle-tagliando').checked;
-            document.getElementById('part1-content').classList.toggle('hidden', !checked);
+        function selectPart1Choice(choice) {
+            part1Choice = choice;
+            const content = document.getElementById('part1-content');
+            const badge = document.getElementById('p1-choice-badge');
+            const btnYes = document.getElementById('btn-p1-yes');
+            const btnNo = document.getElementById('btn-p1-no');
+
+            btnYes.className = 'p-3.5 rounded-xl border text-left transition cursor-pointer ' + (
+                choice === 'yes'
+                    ? 'border-amber-400 bg-amber-500/15'
+                    : 'border-zinc-700 bg-zinc-900 hover:border-amber-400'
+            );
+            btnNo.className = 'p-3.5 rounded-xl border text-left transition cursor-pointer ' + (
+                choice === 'no'
+                    ? 'border-emerald-400 bg-emerald-500/15'
+                    : 'border-zinc-700 bg-zinc-900 hover:border-emerald-400'
+            );
+
+            if (choice === 'yes') {
+                content.classList.remove('hidden');
+                badge.textContent = 'Manutenzione attiva';
+                badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 self-start sm:self-auto';
+            } else {
+                content.classList.add('hidden');
+                PART1_ITEMS.forEach(item => { quantities[item.id] = 0; });
+                renderAllParts();
+                badge.textContent = 'Nessuna manutenzione';
+                badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 self-start sm:self-auto';
+            }
+            recalculateAll();
+        }
+
+        function resetPart1Choice() {
+            part1Choice = null;
+            document.getElementById('part1-content').classList.add('hidden');
+            PART1_ITEMS.forEach(item => { quantities[item.id] = 0; });
+            renderAllParts();
+            const badge = document.getElementById('p1-choice-badge');
+            badge.textContent = 'Da selezionare';
+            badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700 self-start sm:self-auto';
+            document.getElementById('btn-p1-yes').className = 'p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-amber-400 text-left transition cursor-pointer';
+            document.getElementById('btn-p1-no').className = 'p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-emerald-400 text-left transition cursor-pointer';
+            recalculateAll();
+        }
+
+        function applyStandardTagliando() {
+            quantities['p1_olio'] = 1;
+            quantities['p1_frizione'] = 1;
+            quantities['p1_candela'] = 4;
+            quantities['p1_sospensioni'] = 1;
+            quantities['p1_pneumatici'] = 4;
+            quantities['p1_filtro_aria'] = 1;
+            quantities['p1_pastiglie'] = 4;
+            renderAllParts();
+            recalculateAll();
+            showToast('Preset Tagliando Completo applicato (85.000 $).', 'info');
+        }
+
+        function onDiscountChange(val) {
+            let num = parseFloat(val);
+            if (isNaN(num) || num < 0) num = 0;
+            if (num > 10) {
+                num = 10;
+                showToast('Lo sconto massimo consentito è il 10%.', 'warning');
+            }
+            discountPercent = num;
+            const range = document.getElementById('discount-range');
+            const input = document.getElementById('discount-input');
+            const badge = document.getElementById('discount-badge');
+            if (range) range.value = num;
+            if (input) input.value = num;
+            if (badge) badge.textContent = `${num}%`;
             recalculateAll();
         }
 
@@ -989,17 +1154,18 @@
         // CALCOLI IN TEMPO REALE
         // ========================================================
         function computeTotals() {
-            const hasTagliando = document.getElementById('toggle-tagliando').checked;
+            const hasTagliando = part1Choice === 'yes';
 
-            const p1Ricavo = hasTagliando ? TAGLIANDO_FIXED_PRICE : 0;
+            let p1Ricavo = 0;
             let p1Costo = 0;
             const p1Used = [];
             if (hasTagliando) {
                 PART1_ITEMS.forEach(item => {
                     const q = quantities[item.id] || 0;
                     if (q > 0) {
+                        p1Ricavo += q * item.price;
                         p1Costo += q * item.cost;
-                        p1Used.push({ name: item.name, qty: q, cost: item.cost * q });
+                        p1Used.push({ name: item.name, qty: q, cost: item.cost * q, price: item.price * q });
                     }
                 });
             }
@@ -1036,8 +1202,13 @@
             }
             const p3Netto = p3Ricavo - p3Costo;
 
-            const fatturaDaEmettere = p1Ricavo + p3Ricavo + (isP2Employee ? p2Ricavo : 0);
-            const totaleIncassato = p1Ricavo + p2Ricavo + p3Ricavo;
+            const fatturaLorda = p1Ricavo + p3Ricavo + (isP2Employee ? p2Ricavo : 0);
+            const totaleLordo = p1Ricavo + p2Ricavo + p3Ricavo;
+            const disc = Math.min(10, Math.max(0, Number(discountPercent) || 0));
+            const factor = 1 - (disc / 100);
+            const fatturaDaEmettere = Math.round(fatturaLorda * factor);
+            const totaleIncassato = Math.round(totaleLordo * factor);
+            const scontoImporto = totaleLordo - totaleIncassato;
             const costoTotale = p1Costo + p2Costo + p3Costo;
             const guadagnoNetto = totaleIncassato - costoTotale;
 
@@ -1050,6 +1221,7 @@
                 p1Ricavo, p1Costo, p1Netto, p1Used,
                 p2Ricavo, p2Costo, p2Netto, p2Used,
                 p3Ricavo, p3Costo, p3Netto, p3Used,
+                discountPercent: disc, scontoImporto,
                 fatturaDaEmettere, totaleIncassato, costoTotale, guadagnoNetto,
                 rank, stipendio
             };
@@ -1070,6 +1242,12 @@
             document.getElementById('p3-netto').textContent = fmt(c.p3Netto);
 
             document.getElementById('sum-rank-pill').textContent = `${c.rank.name} • ${c.rank.percent}%`;
+            const discRow = document.getElementById('discount-amount-row');
+            const discVal = document.getElementById('sum-sconto-importo');
+            if (discRow && discVal) {
+                discRow.classList.toggle('hidden', !(c.discountPercent > 0 && c.scontoImporto > 0));
+                discVal.textContent = `-${fmt(c.scontoImporto)}`;
+            }
             document.getElementById('sum-fattura-emettere').textContent = fmt(c.fatturaDaEmettere);
             document.getElementById('sum-totale-incassato').textContent = fmt(c.totaleIncassato);
             document.getElementById('sum-costo-totale').textContent = fmt(c.costoTotale);
@@ -1101,6 +1279,8 @@
                 p1Ricavo: c.p1Ricavo, p1Costo: c.p1Costo, p1Used: c.p1Used,
                 p2Ricavo: c.p2Ricavo, p2Costo: c.p2Costo, p2Used: c.p2Used,
                 p3Ricavo: c.p3Ricavo, p3Costo: c.p3Costo, p3Used: c.p3Used,
+                discountPercent: c.discountPercent,
+                scontoImporto: c.scontoImporto,
                 fatturaDaEmettere: c.fatturaDaEmettere,
                 totaleIncassato: c.totaleIncassato,
                 costoTotale: c.costoTotale,
@@ -1111,8 +1291,8 @@
 
         function buildDiscordEmbed(inv) {
             const p1Txt = inv.hasTagliando
-                ? (inv.p1Used.length ? inv.p1Used.map(i => `• ${i.qty}x ${i.name} (${fmt(i.cost)})`).join('\n') : '• Nessun pezzo inserito')
-                : '• Tagliando non incluso';
+                ? (inv.p1Used.length ? inv.p1Used.map(i => `• ${i.qty}x ${i.name} (Cliente: ${fmt(i.price)} | Costo: ${fmt(i.cost)})`).join('\n') : '• Nessun pezzo inserito')
+                : '• Nessuna manutenzione';
             const p2Txt = inv.p2Used.length
                 ? inv.p2Used.map(i => `• ${i.qty}x ${i.name} (${fmt(i.cost)})`).join('\n')
                 : '• Nessun componente inserito';
@@ -1124,7 +1304,7 @@
                 { name: '👨‍🔧 Meccanico', value: inv.mechanic, inline: true },
                 { name: '🏅 Grado', value: `${inv.rankName} (${inv.rankPercent}%)`, inline: true },
                 { name: '🚗 Targa / Cliente', value: inv.client || 'Non specificato', inline: true },
-                { name: '🛠️ Parte 1 - Manutenzione (85.000 $)', value: p1Txt, inline: false },
+                { name: `🛠️ Parte 1 - Manutenzione (${fmt(inv.p1Ricavo)})`, value: p1Txt, inline: false },
                 { name: `🎨 Parte 2 - Ordini Cliente (${fmt(inv.p2Ricavo)})`, value: p2Txt, inline: false },
                 { name: `⚡ Parte 3 - Modifiche Extra (${fmt(inv.p3Ricavo)})`, value: p3Txt, inline: false },
                 { name: '📄 Fattura da Emettere', value: `**${fmt(inv.fatturaDaEmettere)}**`, inline: true },
@@ -1133,6 +1313,7 @@
                 { name: '📈 Guadagno Netto Azienda', value: `**${fmt(inv.guadagnoNetto)}**`, inline: true },
                 { name: '💰 Stipendio Meccanico', value: `**${fmt(inv.stipendio)}**`, inline: true }
             ];
+            if (inv.discountPercent > 0) fields.push({ name: `🏷️ Sconto Applicato (${inv.discountPercent}%)`, value: `-${fmt(inv.scontoImporto)}`, inline: true });
             if (inv.note) fields.push({ name: '📝 Note', value: inv.note, inline: false });
 
             return {
@@ -1141,7 +1322,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager v30' },
+                    footer: { text: 'Officina RP Manager v32' },
                     timestamp: inv.date
                 }]
             };
@@ -1172,7 +1353,7 @@
             }
         }
 
-        async function saveAndSendInvoice() {
+        function saveAndSendInvoice() {
             const mechanic = document.getElementById('inv-meccanico').value.trim();
             if (!mechanic) {
                 showToast('Inserisci il nome del meccanico.', 'error');
@@ -1184,7 +1365,12 @@
                 showToast('Impossibile determinare il grado automatico: verifica il meccanico selezionato.', 'error');
                 return;
             }
-            const hasTagliando = document.getElementById('toggle-tagliando').checked;
+            if (part1Choice === null) {
+                showToast('Seleziona nella Parte 1 se c\'è un tagliando / manutenzione o no.', 'error');
+                document.getElementById('p1-choice-gate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            const hasTagliando = part1Choice === 'yes';
             const hasPart3 = part3Choice === 'yes';
             if (part2Origin === null && !hasTagliando && !hasPart3) {
                 showToast('Seleziona nella Parte 2 se l\'ordine è stato fatto da un dipendente o dal cliente, oppure compila Parte 1 o Parte 3.', 'error');
@@ -1210,6 +1396,46 @@
                 return;
             }
 
+            openPresendModal(inv);
+        }
+
+        function openPresendModal(inv) {
+            document.getElementById('presend-totale-val').textContent = fmt(inv.totaleIncassato);
+            const chkImporto = document.getElementById('chk-importo-giusto');
+            const chkFattura = document.getElementById('chk-fattura-emessa');
+            const fatturaRow = document.getElementById('presend-fattura-row');
+            chkImporto.checked = false;
+            chkFattura.checked = false;
+
+            if (inv.fatturaDaEmettere > 0) {
+                fatturaRow.classList.remove('hidden');
+                document.getElementById('presend-fattura-val').textContent = fmt(inv.fatturaDaEmettere);
+            } else {
+                fatturaRow.classList.add('hidden');
+                chkFattura.checked = true;
+            }
+
+            updatePresendOkBtn();
+            const m = document.getElementById('presend-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closePresendModal() {
+            const m = document.getElementById('presend-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function updatePresendOkBtn() {
+            const ok1 = document.getElementById('chk-importo-giusto').checked;
+            const ok2 = document.getElementById('chk-fattura-emessa').checked;
+            document.getElementById('presend-confirm-btn').disabled = !(ok1 && ok2);
+        }
+
+        async function confirmAndExecuteSaveSend() {
+            closePresendModal();
+            const inv = buildInvoiceObject();
             const btn = document.getElementById('btn-save-send');
             const oldHtml = btn.innerHTML;
             btn.disabled = true;
@@ -1280,10 +1506,16 @@
         function resetInvoiceForm() {
             document.getElementById('inv-cliente').value = '';
             document.getElementById('inv-note').value = '';
-            document.getElementById('toggle-tagliando').checked = false;
-            document.getElementById('part1-content').classList.add('hidden');
+            resetPart1Choice();
             resetPart2Origin();
             resetPart3Choice();
+            discountPercent = 0;
+            const range = document.getElementById('discount-range');
+            const input = document.getElementById('discount-input');
+            const badge = document.getElementById('discount-badge');
+            if (range) range.value = 0;
+            if (input) input.value = 0;
+            if (badge) badge.textContent = '0%';
             quantities = {};
             renderAllParts();
             recalculateAll();
