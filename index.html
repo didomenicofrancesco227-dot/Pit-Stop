@@ -546,7 +546,7 @@
     </main>
 
     <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-        Officina RP Manager • v28 • Salvataggio automatico in locale (localStorage)
+        Officina RP Manager • v30 • Salvataggio automatico in locale (localStorage)
     </footer>
 
     <script>
@@ -574,11 +574,11 @@
             { id: 'p2_cerchi', name: 'Set cerchi', cost: 1800 },
             { id: 'p2_fumo', name: 'Kit fumo pneumatici', cost: 900 },
             { id: 'p2_extra', name: 'Kit extra', cost: 900 },
-            { id: 'p2_luci', name: 'Centralina luci', cost: 2700 }
+            { id: 'p2_luci', name: 'Centralina luci', cost: 2700 },
+            { id: 'p2_assetto', name: 'Kit assetto', cost: 4500 }
         ];
 
         const DEFAULT_PART3_ITEMS = [
-            { id: 'p3_assetto', name: 'Kit assetto', cost: 4500, price: 30000 },
             { id: 'p3_nitro_kit', name: 'Kit installazione nitro (illegale)', cost: 9000, price: 150000 },
             { id: 'p3_nitro_bombola', name: 'Bombola nitro (illegale)', cost: 4500, price: 60000 },
             { id: 'p3_turbo', name: 'Turbocompressore', cost: 22500, price: 80000 },
@@ -621,7 +621,7 @@
         // ========================================================
         // STATO & LOCALSTORAGE
         // ========================================================
-        const STORAGE_KEY = 'officina_rp_manager_v28';
+        const STORAGE_KEY = 'officina_rp_manager_v30';
 
         let appState = loadState();
         let quantities = {};
@@ -1141,7 +1141,7 @@
                     title: '🧾 Nuova Fattura Officina',
                     color: 16098851,
                     fields,
-                    footer: { text: 'Officina RP Manager v28' },
+                    footer: { text: 'Officina RP Manager v30' },
                     timestamp: inv.date
                 }]
             };
@@ -1454,7 +1454,7 @@
         }
 
         function confirmResetExtraPrices() {
-            openConfirm('Ripristina prezzi default', 'Vuoi riportare tutti i 20 prezzi delle Modifiche Extra ai valori iniziali?', () => {
+            openConfirm('Ripristina prezzi default', 'Vuoi riportare tutti i prezzi delle Modifiche Extra ai valori iniziali?', () => {
                 appState.part3Items = JSON.parse(JSON.stringify(DEFAULT_PART3_ITEMS));
                 saveState();
                 renderSettings();
